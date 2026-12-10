@@ -8,6 +8,8 @@ TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail toke
 
 **Live demo: https://tline-nine.vercel.app** · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
 
+![TLine: JUP market cap vs what is actually sellable, with a live verdict](docs/screenshots/hero.png)
+
 > Built for **Long Tail**, the CoinGecko API x Superteam Solana hackathon (Analytics track), Dec 2026. Data by CoinGecko API.
 
 ## Proof
@@ -18,6 +20,17 @@ TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail toke
 | Jupiter | live exit quote, worse of model and live is used | quote impact in each evidence file |
 
 Real example (live, Dec 10 2026): **JUP** shows a $661.7M market cap, but only **$171,502** can be sold at 10% slippage. A $100k position gets a 28.7% haircut (max LTV 71%); a $1M position gets 61.9% (max LTV 38%).
+
+## Screenshots
+Captured from the live deploy on Dec 10, 2026. Numbers move with the market.
+
+| Success: BONK $100k, PRICED, all 10 rules pass | Failure: simulated CoinGecko outage, UNPRICEABLE |
+|---|---|
+| ![BONK priced verdict](docs/screenshots/priced.png) | ![Unpriceable under outage](docs/screenshots/fail.png) |
+
+**Leaderboard:** 29 tokens scored by the same rules, green to amber to red by haircut.
+
+![Leaderboard](docs/screenshots/board.png)
 
 ## The problem
 When a protocol accepts a token as collateral, it usually values it at market cap or spot price. For long-tail tokens that number is fiction: a $600M market cap can sit on $3M of pool liquidity. When a liquidation happens, the lender sells into thin pools and eats the gap as bad debt.
