@@ -351,7 +351,7 @@
       <div><h4>Built with</h4><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a><a href="https://jup.ag" target="_blank" rel="noopener">Jupiter</a><a href="https://github.com/Raga-vibe/tline" target="_blank" rel="noopener">Source on GitHub</a></div>
     </div>
     <div class="base"><span>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a> · Exit quotes by Jupiter · Receipts on Solana devnet</span><span>Not financial advice. Built for Long Tail, Dec 2026.</span></div>
-    <div class="big">Not market cap.</div>
+    <div class="big" aria-hidden="true">Not market cap.</div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -434,7 +434,7 @@ $("#q").addEventListener("input", () => {
   if (v.length < 2) return hideDd();
   // local matches from the leaderboard first, then CoinGecko search
   const local = (state.board?.rows || []).filter(r => r.symbol.toLowerCase().startsWith(v.toLowerCase()) || (r.name || "").toLowerCase().includes(v.toLowerCase())).slice(0, 4)
-    .map(r => ({ mint: r.mint, symbol: r.symbol, name: r.name, imageUrl: r.imageUrl, liquidityUsd: null }));
+    .map(r => ({ mint: r.mint, symbol: r.symbol, name: r.name, imageUrl: r.imageUrl, liquidityUsd: null, local: true }));
   if (local.length) showDd(local);
   sTimer = setTimeout(async () => {
     try {
@@ -453,7 +453,7 @@ $("#q").addEventListener("keydown", (e) => {
 document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hideDd(); });
 function showDd(list) {
   hits = list; hl = list.length ? 0 : -1;
-  $("#dd").innerHTML = list.length ? list.map((h, i) => `<button type="button" role="option" data-i="${i}">${avatar(h.symbol, h.imageUrl)}<span><span class="sym">${esc(h.symbol)}</span> <span class="nm">${esc(h.name)}</span></span><span class="liq">${h.liquidityUsd != null ? short(h.liquidityUsd) + " liquidity" : ""}</span></button>`).join("")
+  $("#dd").innerHTML = list.length ? list.map((h, i) => `<button type="button" role="option" data-i="${i}">${avatar(h.symbol, h.imageUrl)}<span><span class="sym">${esc(h.symbol)}</span> <span class="nm">${esc(h.name)}${MINT_RE.test(h.mint) && h.name !== h.mint.slice(0, 6) + "…" + h.mint.slice(-4) ? ` · ${esc(h.mint.slice(0, 4) + "…" + h.mint.slice(-4))}` : ""}</span></span><span class="liq">${h.liquidityUsd != null ? short(h.liquidityUsd) + " liquidity" : h.local ? "on leaderboard" : ""}</span></button>`).join("")
     : `<div class="empty">No Solana token found. Paste the mint address instead.</div>`
   $("#dd").insertAdjacentHTML("beforeend", `<div class="ddattr">Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></div>`);
   $("#dd").classList.add("on"); paintHl();
@@ -504,7 +504,6 @@ function hero(d) {
 
 function render(d, preview) {
   const v = d.verdict, rc = d.receipt, ok = v.status === "PRICED";
-  const cap = v.marketCapUsd || 0;
   const s = v.sellableUsd;
   const top = Math.max(s.at10pct, v.positionUsd, 1);
   const w = (x) => Math.max(1, Math.min(100, (x / top) * 100));
@@ -544,7 +543,7 @@ function render(d, preview) {
         <div class="row"><span class="lab">5% slip</span><div class="track"><i style="width:${w(s.at5pct)}%"></i></div><span class="val">${short(s.at5pct)}</span></div>
         <div class="row"><span class="lab">10% slip</span><div class="track"><i style="width:${w(s.at10pct)}%"></i></div><span class="val">${short(s.at10pct)}</span></div>
         <div class="row"><span class="lab">Your size</span><div class="track cap"><i style="width:${w(v.positionUsd)}%"></i></div><span class="val">${short(v.positionUsd)}</span></div>
-        <div class="note">Market cap ${short(cap)}${v.paperToReal != null ? ` · only ${(v.paperToReal * 100).toFixed(3)}% of it is sellable at 10% slippage` : ""}</div>
+        <div class="note">Market cap ${short(v.marketCapUsd)}${v.paperToReal != null ? ` · only ${(v.paperToReal * 100).toFixed(3)}% of it is sellable at 10% slippage` : ""}</div>
         <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div><span class="k">Model slippage</span><div style="font-weight:700;font-size:18px">${pct(v.modelImpact)}</div></div>
           <div><span class="k">Jupiter quote</span><div style="font-weight:700;font-size:18px">${pct(v.jupiterImpact)}</div></div>
@@ -620,7 +619,7 @@ function paintBag(b) {
   const scored = b.rows.filter(x => x.status !== "NOT_SCORED");
   const label = (x) => x.status === "PRICED" ? `<span class="${risk(x.maxLtv)}">${pct(x.haircut)} cut</span>` : x.status === "UNPRICEABLE" ? '<span class="BLOCK">UNPRICEABLE</span>' : '<span style="color:var(--dim)">not scored</span>';
   $("#bagout").innerHTML = `<div class="bagsum">
-      <div><span class="k">On paper</span><b>${fmt(b.paperUsd)}</b><small>${b.rows.length} priced token${b.rows.length === 1 ? "" : "s"} of ${b.tokensHeld} held</small></div>
+      <div><span class="k">On paper</span><b>${fmt(b.paperUsd)}</b><small>${b.rows.length} token${b.rows.length === 1 ? "" : "s"} with a market price, of ${b.tokensHeld} held</small></div>
       <div><span class="k">Worth as collateral</span><b style="color:var(--teal)">${fmt(b.collateralUsd)}</b><small>${pct(ratio, 0)} of paper value survives</small></div>
       <div><span class="k">Could borrow</span><b>${fmt(b.borrowUsd)}</b><small>at each token's max LTV</small></div>
     </div>
