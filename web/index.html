@@ -255,7 +255,7 @@
     .vhead .right { margin-left: 0; width: 100%; }
     .ladder .row { grid-template-columns: 76px 1fr 78px; }
   }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; filter: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal, details[open] .rules tr { opacity: 1; transform: none; filter: none; } }
   img.tk, .lrow img { background: #1a1f30; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
 
   /* toggle */
