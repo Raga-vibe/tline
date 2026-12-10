@@ -26,6 +26,8 @@
     font-feature-settings: "cv11", "ss01"; font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
   a { color: var(--teal); text-decoration: none; } a:hover { text-decoration: underline; }
   button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .search input:focus-visible, .wform input:focus-visible { outline: none; }
   .gridbg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
     background-size: 44px 44px; animation: drift 40s linear infinite;
@@ -84,6 +86,7 @@
   .dd .sym { font-weight:700; } .dd .nm { color: var(--mute); font-size: 13px; }
   .dd .liq { margin-left:auto; color: var(--dim); font-size: 12px; white-space: nowrap; }
   .dd .empty { padding: 10px; color: var(--mute); font-size: 14px; }
+  .dd .ddattr { padding: 8px 10px 4px; color: var(--dim); font-size: 12px; border-top: 1px solid var(--line); margin-top: 4px; } .dd .ddattr a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .quick { display:flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items:center; color: var(--dim); font-size: 13px; }
   .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background: var(--panel); border-radius:999px; padding: 5px 11px 5px 6px; cursor:pointer; font-size: 13px; font-weight:600; }
   .chip:hover { border-color: var(--line2); }
@@ -151,6 +154,8 @@
 
   /* bag check */
   .wform { display:grid; grid-template-columns: 1fr auto auto; gap: 8px; background: var(--panel); border:1px solid var(--line); border-radius: 18px; padding: 8px; }
+  .wform:focus-within { border-color: rgba(153,69,255,.5); box-shadow: 0 0 0 4px rgba(153,69,255,.12); }
+  .wform input::placeholder { color: var(--dim); }
   .wform input { min-width: 0; background: transparent; border: 0; outline: none; color: var(--ink); font: inherit; font-size: 15px; padding: 10px 12px; }
   .wform .go { padding: 10px 16px; }
   .wsub { display:flex; gap: 10px; flex-wrap: wrap; align-items:center; margin-top: 10px; font-size: 13px; color: var(--mute); }
@@ -199,7 +204,7 @@
   .lrow .mc b { color: var(--ink); display:block; font-size: 14px; }
   .lrow .ar { color: var(--dim); text-align:center; }
   .why { grid-column: 2 / -1; color: var(--red); font-size: 12px; margin-top: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tag { font-size: 9px; letter-spacing: .08em; color: var(--amber); border: 1px solid rgba(255,181,71,.3); border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
+  .tag { font-size: 10px; letter-spacing: .08em; color: var(--amber); border: 1px solid rgba(255,181,71,.3); border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
   .xshare { display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; background: var(--ink); color: var(--bg) !important; font-weight:700; font-size:13px; text-decoration:none !important; }
   .xshare:hover { filter: brightness(.9); }
   .xshare svg { width:13px; height:13px; }
@@ -273,12 +278,12 @@
   <form class="search" id="f" autocomplete="off">
     <input id="q" placeholder="Search a token (BONK, JUP, WIF) or paste a mint" spellcheck="false" aria-label="Token" />
     <div class="seg" id="seg" role="group" aria-label="Position size"><span class="pill"></span>
-      <button type="button" data-p="10000">$10k</button>
-      <button type="button" data-p="100000" class="on">$100k</button>
-      <button type="button" data-p="1000000">$1M</button>
+      <button type="button" data-p="10000" aria-pressed="false">$10k</button>
+      <button type="button" data-p="100000" class="on" aria-pressed="true">$100k</button>
+      <button type="button" data-p="1000000" aria-pressed="false">$1M</button>
     </div>
     <button class="go" id="go" type="submit">Check</button>
-    <div class="dd" id="dd"></div>
+    <div class="dd" id="dd" role="listbox" aria-label="Matching tokens"></div>
   </form>
   <div class="quick" id="quick">Try
     <button class="chip" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" data-sym="JUP"><span class="av">J</span>JUP</button>
@@ -307,7 +312,7 @@
   <section class="sec" id="board">
     <div class="sh">
       <div><h2>Paper vs real</h2><p>Every token scored by the same rules at your position size, best collateral first. Tap a row for its full verdict.</p></div>
-      <div class="tabs" id="tabs"><button class="on" data-f="all">All</button><button data-f="PRICED">Priced</button><button data-f="UNPRICEABLE">Unpriceable</button></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Filter"><button class="on" data-f="all" aria-pressed="true">All</button><button data-f="PRICED" aria-pressed="false">Priced</button><button data-f="UNPRICEABLE" aria-pressed="false">Unpriceable</button></div>
     </div>
     <div class="stats" id="stats">
       <div><span class="k">Tokens</span><b class="sk" style="height:26px;width:50%"></b></div>
@@ -349,7 +354,7 @@
     <div class="big">Not market cap.</div>
   </footer>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -379,7 +384,7 @@ let state = { mint: null, pos: 100000, sim: null, filter: "all", board: null };
 function avatar(sym, url, lg) {
   const cls = "av" + (lg ? " lg" : "");
   const u = url || logos[sym];
-  return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'${cls}',textContent:'${esc((sym||'?')[0])}'}))">`
+  return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-l="${esc((sym || "?")[0])}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:this.className,textContent:this.dataset.l}))">`
            : `<span class="${cls}">${esc((sym || "?")[0])}</span>`;
 }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), t.length > 40 ? 4500 : 2000); }
@@ -411,10 +416,10 @@ function setUrl() {
 
 /* position */
 document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("#seg button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
   glide(); state.pos = Number(b.dataset.p); loadBoard(); if (state.mint) check(state.mint, { sim: state.sim });
 });
-function setPos(p) { state.pos = p; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", Number(x.dataset.p) === p)); glide(); }
+function setPos(p) { const changed = state.pos !== p; state.pos = p; document.querySelectorAll("#seg button").forEach(x => { x.classList.toggle("on", Number(x.dataset.p) === p); x.setAttribute("aria-pressed", Number(x.dataset.p) === p); }); glide(); return changed; }
 addEventListener("resize", glide); document.fonts?.ready.then(glide); setTimeout(glide, 0);
 
 /* quick chips */
@@ -448,8 +453,9 @@ $("#q").addEventListener("keydown", (e) => {
 document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hideDd(); });
 function showDd(list) {
   hits = list; hl = list.length ? 0 : -1;
-  $("#dd").innerHTML = list.length ? list.map((h, i) => `<button type="button" data-i="${i}">${avatar(h.symbol, h.imageUrl)}<span><span class="sym">${esc(h.symbol)}</span> <span class="nm">${esc(h.name)}</span></span><span class="liq">${h.liquidityUsd != null ? short(h.liquidityUsd) + " liquidity" : ""}</span></button>`).join("")
-    : `<div class="empty">No Solana token found. Paste the mint address instead.</div>`;
+  $("#dd").innerHTML = list.length ? list.map((h, i) => `<button type="button" role="option" data-i="${i}">${avatar(h.symbol, h.imageUrl)}<span><span class="sym">${esc(h.symbol)}</span> <span class="nm">${esc(h.name)}</span></span><span class="liq">${h.liquidityUsd != null ? short(h.liquidityUsd) + " liquidity" : ""}</span></button>`).join("")
+    : `<div class="empty">No Solana token found. Paste the mint address instead.</div>`
+  $("#dd").insertAdjacentHTML("beforeend", `<div class="ddattr">Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></div>`);
   $("#dd").classList.add("on"); paintHl();
   $("#dd").querySelectorAll("button").forEach(b => b.onclick = () => pick(hits[b.dataset.i]));
 }
@@ -481,8 +487,8 @@ async function check(mint, { sim = null, preview = false, quiet = false } = {}) 
     if (!r.ok) throw new Error(d.error || "Request failed");
     if (d.token.imageUrl) logos[d.token.symbol] = d.token.imageUrl;
     hero(d); render(d, preview);
-    if (!quiet) $("#out").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (e) { $("#out").innerHTML = `<div class="verdict"><div class="err">${esc(e.message)}</div></div>`; }
+    if (!quiet) $("#out").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  } catch (e) { $("#out").innerHTML = `<div class="verdict"><div class="err" role="alert">${esc(e.message)}</div></div>`; }
   finally { $("#go").disabled = false; }
 }
 
@@ -562,7 +568,7 @@ function render(d, preview) {
 
 /* leaderboard */
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); state.filter = b.dataset.f; paintBoard();
+  document.querySelectorAll("#tabs button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); state.filter = b.dataset.f; paintBoard();
 });
 async function loadBoard() {
   $("#lb").innerHTML = Array.from({ length: 6 }, () => `<div class="lrow"><span class="sk" style="height:14px"></span><span class="sk" style="height:22px"></span><span class="sk" style="height:10px"></span><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span><span></span></div>`).join("");
@@ -575,7 +581,7 @@ async function loadBoard() {
     $("#stats").innerHTML = `<div><span class="k">Tokens</span><b>${b.rows.length}</b></div><div><span class="k">Market cap</span><b>${short(cap)}</b></div>
       <div><span class="k">Sellable @10%</span><b style="color:var(--teal)">${short(sell)}</b></div><div><span class="k">Unpriceable</span><b style="color:var(--red)">${b.unpriceable}</b></div>`;
     paintBoard();
-  } catch (e) { $("#lb").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("#lb").innerHTML = `<div class="err" role="alert">${esc(e.message)}</div>`; }
 }
 function paintBoard() {
   const b = state.board; if (!b) return;
@@ -599,7 +605,7 @@ function paintBoard() {
 const SAMPLE_WALLET = "5dSArCafNYy3AhWYMAY7VT7greBYzsJ4TDfU7jyESBB8";
 async function checkBag(addr) {
   addr = (addr || "").trim();
-  if (!MINT_RE.test(addr)) { $("#bagout").innerHTML = `<div class="err">That doesn't look like a Solana wallet address.</div>`; return; }
+  if (!MINT_RE.test(addr)) { $("#bagout").innerHTML = `<div class="err" role="alert">That doesn't look like a Solana wallet address.</div>`; return; }
   $("#wq").value = addr;
   const nu = new URL(location.href); nu.searchParams.set("wallet", addr); history.replaceState(null, "", nu);
   $("#bagout").innerHTML = `<div class="bagsum">${'<div><span class="sk" style="display:block;height:52px"></span></div>'.repeat(3)}</div><div class="board"><div class="brow"><span class="sk" style="height:18px;grid-column:1/-1"></span></div></div><p class="wsub">Reading token accounts on Solana, pricing them with CoinGecko…</p>`;
@@ -607,7 +613,7 @@ async function checkBag(addr) {
     const r = await fetch(`/api/bag/${encodeURIComponent(addr)}`); const b = await r.json();
     if (!r.ok) throw new Error(b.error || "Bag check failed");
     paintBag(b);
-  } catch (e) { $("#bagout").innerHTML = `<div class="err">${esc(e.message)} No number is shown rather than a guessed one.</div>`; }
+  } catch (e) { $("#bagout").innerHTML = `<div class="err" role="alert">${esc(e.message)} No number is shown rather than a guessed one.</div>`; }
 }
 function paintBag(b) {
   const ratio = b.paperUsd > 0 ? b.collateralUsd / b.paperUsd : 0;
@@ -628,7 +634,7 @@ function paintBag(b) {
       </div>`).join("") || '<div class="brow"><span style="grid-column:1/-1;color:var(--mute)">No priced tokens in this wallet.</span></div>'}
       <div class="battr"><span>${b.paperUsd > 0 ? bagShare(b) + " " : ""}<a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(b.attribution)}</a> · balances read from Solana mainnet</span><span>${b.excluded.length ? "SOL and stablecoins not scored · " : ""}${b.unpricedCount ? b.unpricedCount + " unpriced token" + (b.unpricedCount === 1 ? "" : "s") + " count as $0 · " : ""}${new Date(b.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${b.cached ? " · cached" : ""}</span></div>
     </div>`;
-  document.querySelectorAll(".brow[data-m]").forEach(el => { const go = () => { const v = Number(el.dataset.v); const pos = v >= 1000000 ? 1000000 : v >= 100000 ? 100000 : 10000; setPos(pos); check(el.dataset.m); scrollTo({ top: $("#out").offsetTop - 80, behavior: reduceMotion ? "auto" : "smooth" }); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
+  document.querySelectorAll(".brow[data-m]").forEach(el => { const go = () => { const v = Number(el.dataset.v); const pos = v >= 1000000 ? 1000000 : v >= 100000 ? 100000 : 10000; if (setPos(pos)) loadBoard(); check(el.dataset.m); scrollTo({ top: $("#out").offsetTop - 80, behavior: reduceMotion ? "auto" : "smooth" }); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
 }
 $("#wf").addEventListener("submit", (e) => { e.preventDefault(); checkBag($("#wq").value); });
 $("#wsample").addEventListener("click", () => checkBag(SAMPLE_WALLET));
