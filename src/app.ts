@@ -28,6 +28,9 @@ const drills = {
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const assess = makeService();
 // Leaderboard rows reuse the verdict engine but write no receipts or evidence lines.
+// Preview verdicts (page-load example) skip the Solana receipt; a user's own check writes one.
+const preview = makeService({ cg: realCg, receipt: null, evidencePath: null });
+const searchCache = new Map<string, { at: number; hits: unknown }>();
 const board = makeLeaderboard(makeService({ cg: realCg, receipt: null, evidencePath: null }), () => realCg.trendingMints());
 
 function send(res: any, code: number, body: unknown, type = "application/json") {
@@ -58,11 +61,21 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       if (![10000, 100000, 1000000].includes(position)) return send(res, 400, { error: "position must be 10000, 100000 or 1000000" });
       return send(res, 200, await board(position));
     }
+    if (url.pathname === "/api/search") {
+      const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+      if (q.length < 2 || q.length > 40) return send(res, 400, { error: "q must be 2 to 40 characters" });
+      const hit = searchCache.get(q);
+      if (hit && Date.now() - hit.at < 5 * 60_000) return send(res, 200, hit.hits);
+      const hits = { query: q, results: await realCg.search(q), attribution: "Data by CoinGecko API" };
+      if (searchCache.size > 500) searchCache.clear();
+      searchCache.set(q, { at: Date.now(), hits });
+      return send(res, 200, hits);
+    }
     const m = url.pathname.match(/^\/api\/haircut\/([^/]+)$/);
     if (m) {
       const position = Number(url.searchParams.get("position") ?? 100000);
       const sim = url.searchParams.get("simulate") as keyof typeof drills | null;
-      const fn = sim && drills[sim] ? drills[sim] : assess;
+      const fn = sim && drills[sim] ? drills[sim] : url.searchParams.get("preview") === "1" ? preview : assess;
       return send(res, 200, { ...(await fn(decodeURIComponent(m[1]), position)), simulated: sim && drills[sim] ? sim : null });
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {

@@ -118,6 +118,7 @@ export class CoinGecko {
       symbol: t?.symbol ?? "?",
       name: t?.name ?? "Unknown",
       decimals: Number.isFinite(num(t?.decimals)) ? num(t?.decimals) : 0,
+      imageUrl: typeof t?.image_url === "string" && t.image_url.startsWith("https://") ? t.image_url : null,
       priceUsd: num(t?.price_usd),
       marketCapUsd: Number.isFinite(num(t?.market_cap_usd)) ? num(t?.market_cap_usd) : null,
       fdvUsd: Number.isFinite(num(t?.fdv_usd)) ? num(t?.fdv_usd) : null,
@@ -128,6 +129,18 @@ export class CoinGecko {
       source: this.source,
       sourceErrors: errors,
     };
+  }
+
+  /** Find Solana tokens by name or symbol: pools search, grouped by base token, deepest first. */
+  async search(query: string): Promise<SearchHit[]> {
+    const root = this.base.replace(/\/networks\/solana$/, "");
+    this.calls++;
+    const res = await this.f(`${root}/search/pools?query=${encodeURIComponent(query)}&network=solana&include=base_token`, {
+      headers: this.headers,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`CoinGecko ${res.status} on /search/pools`);
+    return parseSearch(await res.json());
   }
 
   /** Base-token mints of Solana pools trending on CoinGecko right now. */
@@ -141,4 +154,41 @@ export class CoinGecko {
     }
     return out;
   }
+}
+
+export interface SearchHit {
+  mint: string;
+  symbol: string;
+  name: string;
+  imageUrl: string | null;
+  liquidityUsd: number;
+}
+
+const QUOTES = new Set([
+  "So11111111111111111111111111111111111111112",
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+]);
+
+export function parseSearch(body: any, limit = 8): SearchHit[] {
+  const meta = new Map<string, any>();
+  for (const t of body?.included ?? []) if (t?.attributes?.address) meta.set(t.attributes.address, t.attributes);
+  const hits = new Map<string, SearchHit>();
+  for (const p of body?.data ?? []) {
+    const mint = String(p.relationships?.base_token?.data?.id ?? "").replace(/^solana_/, "");
+    if (!mint || QUOTES.has(mint)) continue;
+    const m = meta.get(mint) ?? {};
+    const liq = num(p.attributes?.reserve_in_usd) || 0;
+    const h = hits.get(mint);
+    if (h) h.liquidityUsd += liq;
+    else
+      hits.set(mint, {
+        mint,
+        symbol: m.symbol ?? String(p.attributes?.name ?? "?").split(" / ")[0],
+        name: m.name ?? "",
+        imageUrl: typeof m.image_url === "string" && m.image_url.startsWith("https://") ? m.image_url : null,
+        liquidityUsd: liq,
+      });
+  }
+  return [...hits.values()].sort((a, b) => b.liquidityUsd - a.liquidityUsd).slice(0, limit);
 }

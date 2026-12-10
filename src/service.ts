@@ -9,7 +9,7 @@ export interface Assessment {
   verdict: Verdict;
   quote: ExitQuote | null;
   receipt: Receipt | null;
-  token: { name: string; symbol: string; priceUsd: number; fdvUsd: number | null };
+  token: { name: string; symbol: string; imageUrl: string | null; priceUsd: number; fdvUsd: number | null };
   pools: TokenSnapshot["pools"];
   attribution: "Data by CoinGecko API";
   cached: boolean;
@@ -48,7 +48,7 @@ export function makeService(deps: Deps = {}) {
       verdict,
       quote: q,
       receipt: r,
-      token: { name: snap.name, symbol: snap.symbol, priceUsd: snap.priceUsd, fdvUsd: snap.fdvUsd },
+      token: { name: snap.name, symbol: snap.symbol, imageUrl: snap.imageUrl ?? null, priceUsd: snap.priceUsd, fdvUsd: snap.fdvUsd },
       pools: snap.pools,
       attribution: "Data by CoinGecko API",
       cached: false,

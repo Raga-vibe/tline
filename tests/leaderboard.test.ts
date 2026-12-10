@@ -40,3 +40,22 @@ describe("leaderboard", () => {
     expect(calls).toBe(BASKET.length);
   });
 });
+
+import { parseSearch } from "../src/integrations/coingecko.js";
+describe("search parsing", () => {
+  it("groups pools by base token, drops quote tokens, ranks by liquidity", () => {
+    const body = {
+      data: [
+        { attributes: { name: "Bonk / USDC", reserve_in_usd: "100" }, relationships: { base_token: { data: { id: "solana_BONK1" } } } },
+        { attributes: { name: "Bonk / SOL", reserve_in_usd: "50" }, relationships: { base_token: { data: { id: "solana_BONK1" } } } },
+        { attributes: { name: "FAKE / SOL", reserve_in_usd: "120" }, relationships: { base_token: { data: { id: "solana_FAKE" } } } },
+        { attributes: { name: "SOL / USDC", reserve_in_usd: "999" }, relationships: { base_token: { data: { id: "solana_So11111111111111111111111111111111111111112" } } } },
+      ],
+      included: [{ attributes: { address: "BONK1", name: "Bonk", symbol: "Bonk", image_url: "https://x/b.png" } }],
+    };
+    const r = parseSearch(body);
+    expect(r.map((h) => h.mint)).toEqual(["BONK1", "FAKE"]);
+    expect(r[0]).toMatchObject({ symbol: "Bonk", liquidityUsd: 150, imageUrl: "https://x/b.png" });
+    expect(r[1].symbol).toBe("FAKE");
+  });
+});

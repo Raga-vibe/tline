@@ -42,6 +42,7 @@ export interface Row {
   mint: string;
   symbol: string;
   name: string;
+  imageUrl: string | null;
   group: "basket" | "trending";
   status: "PRICED" | "UNPRICEABLE";
   haircut: number;
@@ -99,13 +100,13 @@ export function makeLeaderboard(assess: Assess, trending: Trending, opts: { ttlM
         const a = await assess(t.mint, positionUsd);
         const v = a.verdict;
         return {
-          rank: 0, mint: t.mint, symbol: a.token.symbol !== "?" ? a.token.symbol : t.symbol, name: a.token.name, group: t.group,
+          rank: 0, mint: t.mint, symbol: a.token.symbol !== "?" ? a.token.symbol : t.symbol, name: a.token.name, imageUrl: a.token.imageUrl ?? null, group: t.group,
           status: v.status, haircut: v.haircut, maxLtv: v.maxLtv, marketCapUsd: v.marketCapUsd,
           sellable10Usd: v.sellableUsd.at10pct, paperToReal: v.paperToReal, reason: v.reasons[0] ?? null,
         };
       } catch (e: any) {
         return {
-          rank: 0, mint: t.mint, symbol: t.symbol, name: "", group: t.group, status: "UNPRICEABLE", haircut: 1, maxLtv: 0,
+          rank: 0, mint: t.mint, symbol: t.symbol, name: "", imageUrl: null, group: t.group, status: "UNPRICEABLE", haircut: 1, maxLtv: 0,
           marketCapUsd: null, sellable10Usd: 0, paperToReal: null, reason: String(e?.message ?? e),
         };
       }

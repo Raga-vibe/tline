@@ -16,6 +16,7 @@ export interface TokenSnapshot {
   symbol: string;
   name: string;
   decimals: number;
+  imageUrl?: string | null; // CoinGecko token logo
   priceUsd: number;
   marketCapUsd: number | null;
   fdvUsd: number | null;
