@@ -10,6 +10,7 @@ import type { ExitQuote } from "./core/types.js";
 import { makeLeaderboard } from "./leaderboard.js";
 import { makeBag } from "./bag.js";
 import { walletHoldings } from "./integrations/wallet.js";
+import { bagSvg, renderPng, verdictSvg } from "./card.js";
 
 // Labelled failure drills for the demo. Real code path, one dependency forced to fail.
 const realCg = new CoinGecko();
@@ -41,6 +42,30 @@ const bag = makeBag(preview, (o) => walletHoldings(o), (m) => realCg.prices(m));
 function send(res: any, code: number, body: unknown, type = "application/json") {
   res.writeHead(code, { "content-type": type, "access-control-allow-origin": "*", "cache-control": "no-store" });
   res.end(typeof body === "string" ? body : JSON.stringify(body, null, 2));
+}
+
+const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
+const attr = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+// Link previews: a shared ?mint= or ?wallet= link unfurls on X as that verdict's card.
+function shareMeta(url: URL, origin: string) {
+  const q = new URLSearchParams();
+  const wallet = url.searchParams.get("wallet");
+  if (wallet) q.set("wallet", wallet);
+  else {
+    q.set("mint", url.searchParams.get("mint") ?? JUP);
+    q.set("position", url.searchParams.get("position") ?? "100000");
+  }
+  const img = attr(`${origin}/api/card?${q}`);
+  const page = attr(`${origin}${url.pathname}${url.search}`);
+  return [
+    `<meta property="og:image" content="${img}" />`,
+    `<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />`,
+    `<meta property="og:url" content="${page}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="TLine · Not market cap. What you could actually sell it for." />`,
+    `<meta name="twitter:image" content="${img}" />`,
+  ].join("\n");
 }
 
 async function readIndex() {
@@ -85,8 +110,20 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       const fn = sim && drills[sim] ? drills[sim] : url.searchParams.get("preview") === "1" ? preview : assess;
       return send(res, 200, { ...(await fn(decodeURIComponent(m[1]), position)), simulated: sim && drills[sim] ? sim : null });
     }
+    if (url.pathname === "/api/card") {
+      const wallet = url.searchParams.get("wallet");
+      const svg = wallet
+        ? bagSvg(await bag(wallet))
+        : verdictSvg(await preview(url.searchParams.get("mint") ?? JUP, Number(url.searchParams.get("position") ?? 100000)));
+      const png = await renderPng(svg, root);
+      res.writeHead(200, { "content-type": "image/png", "cache-control": "public, max-age=600, s-maxage=600", "access-control-allow-origin": "*" });
+      return res.end(png);
+    }
     if (url.pathname === "/" || url.pathname === "/index.html") {
-      return send(res, 200, await readIndex(), "text/html; charset=utf-8");
+      const host = (req.headers["x-forwarded-host"] as string) ?? req.headers.host ?? "tline-nine.vercel.app";
+      const proto = (req.headers["x-forwarded-proto"] as string) ?? (host.startsWith("localhost") ? "http" : "https");
+      const html = (await readIndex()).replace('<meta name="theme-color"', shareMeta(url, `${proto}://${host}`) + '\n<meta name="theme-color"');
+      return send(res, 200, html, "text/html; charset=utf-8");
     }
     return send(res, 404, { error: "not found" });
   } catch (e: any) {

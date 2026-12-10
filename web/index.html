@@ -200,6 +200,9 @@
   .lrow .ar { color: var(--dim); text-align:center; }
   .why { grid-column: 2 / -1; color: var(--red); font-size: 12px; margin-top: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tag { font-size: 9px; letter-spacing: .08em; color: var(--amber); border: 1px solid rgba(255,181,71,.3); border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
+  .xshare { display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; background: var(--ink); color: var(--bg) !important; font-weight:700; font-size:13px; text-decoration:none !important; }
+  .xshare:hover { filter: brightness(.9); }
+  .xshare svg { width:13px; height:13px; }
   .battr { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); display:flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
 
   .how { display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -380,6 +383,24 @@ function avatar(sym, url, lg) {
            : `<span class="${cls}">${esc((sym || "?")[0])}</span>`;
 }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
+const XLOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+function xShare(text, link) {
+  const href = "https://x.com/intent/post?" + new URLSearchParams({ text, url: link });
+  return `<a class="xshare" href="${esc(href)}" target="_blank" rel="noopener">${XLOGO}Share on X</a>`;
+}
+function verdictShare(d) {
+  const v = d.verdict, sym = d.token?.symbol || v.symbol || "This token";
+  const u = new URL("/", location.origin); u.searchParams.set("mint", v.mint);
+  if (v.positionUsd !== 100000) u.searchParams.set("position", v.positionUsd);
+  const text = v.status === "PRICED"
+    ? `${sym}: ${short(v.marketCapUsd)} market cap, but only ${short(v.sellableUsd.at10pct)} sellable at 10% slippage. A ${short(v.positionUsd)} position takes a ${(v.haircut * 100).toFixed(1)}% haircut as collateral.`
+    : `${sym} at ${short(v.positionUsd)}: UNPRICEABLE, 100% haircut as collateral. ${v.reasons[0] || ""}`.trim();
+  return xShare(text, u.toString());
+}
+function bagShare(b) {
+  const u = new URL("/", location.origin); u.searchParams.set("wallet", b.owner);
+  return xShare(`This Solana wallet holds ${short(b.paperUsd)} on paper. Only ${short(b.collateralUsd)} of it works as collateral.`, u.toString());
+}
 function setUrl() {
   const u = new URL(location.href);
   u.search = ""; if (state.mint) u.searchParams.set("mint", state.mint);
@@ -528,7 +549,7 @@ function render(d, preview) {
       <div class="rules"><table>${v.rules.map((x, i) => { const st = x.pass ? "PASS" : x.blocking ? "BLOCK" : "WARN"; return `<tr style="animation-delay:${i * 70}ms"><td class="s ${st}">${st}</td><td>${esc(x.label)}</td><td>${esc(nice(x.value))}</td><td class="mono">${esc(x.threshold)}</td></tr>`; }).join("")}</table>
       <div class="mono" style="margin-top:10px">verdict sha256 ${esc(v.hash)}</div></div>
     </details>
-    <div class="vfoot">${receipt}<span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(d.attribution)}</a></span><span>${new Date(v.inputs.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${d.cached ? " · cached" : ""}</span></div>
+    <div class="vfoot">${d.simulated ? "" : verdictShare(d)}${receipt}<span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(d.attribution)}</a></span><span>${new Date(v.inputs.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${d.cached ? " · cached" : ""}</span></div>
   </div>`;
   ticks($("#out"));
   requestAnimationFrame(() => { const g = $("#out .gauge i"); if (g) g.style.left = `calc(${Math.round(v.maxLtv * 100)}% - 1px)`; });
@@ -605,7 +626,7 @@ function paintBag(b) {
         <span class="hcc">${label(x)}${x.status !== "PRICED" && x.reason ? `<small>${esc(x.reason)}</small>` : ""}</span>
         <span class="r"><b>${short(x.collateralUsd)}</b></span>
       </div>`).join("") || '<div class="brow"><span style="grid-column:1/-1;color:var(--mute)">No priced tokens in this wallet.</span></div>'}
-      <div class="battr"><span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(b.attribution)}</a> · balances read from Solana mainnet</span><span>${b.excluded.length ? "SOL and stablecoins not scored · " : ""}${b.unpricedCount ? b.unpricedCount + " unpriced token" + (b.unpricedCount === 1 ? "" : "s") + " count as $0 · " : ""}${new Date(b.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${b.cached ? " · cached" : ""}</span></div>
+      <div class="battr"><span>${b.paperUsd > 0 ? bagShare(b) + " " : ""}<a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(b.attribution)}</a> · balances read from Solana mainnet</span><span>${b.excluded.length ? "SOL and stablecoins not scored · " : ""}${b.unpricedCount ? b.unpricedCount + " unpriced token" + (b.unpricedCount === 1 ? "" : "s") + " count as $0 · " : ""}${new Date(b.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${b.cached ? " · cached" : ""}</span></div>
     </div>`;
   document.querySelectorAll(".brow[data-m]").forEach(el => { const go = () => { const v = Number(el.dataset.v); const pos = v >= 1000000 ? 1000000 : v >= 100000 ? 100000 : 10000; setPos(pos); check(el.dataset.m); scrollTo({ top: $("#out").offsetTop - 80, behavior: reduceMotion ? "auto" : "smooth" }); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
 }

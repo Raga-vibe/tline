@@ -78,7 +78,8 @@ The haircut is computed from this data by deterministic rules, and the data sour
 3. Click **Jupiter down** (a labelled failure drill). Verdict flips to UNPRICEABLE, 100% haircut.
 4. Click **Solana receipt** under the verdict and match the verdict sha256 to the memo on Solana Explorer.
 5. Under **Check a whole wallet**, tap **Try a sample whale wallet**: about $1.23M on paper, about $575k as collateral (live numbers move).
-6. Scroll to **Paper vs real**: 29 Solana tokens (a fixed basket plus what is trending on CoinGecko right now) ranked by haircut, with the reason for every UNPRICEABLE one.
+6. Tap **Share on X** under any verdict: the link unfurls as a card with that token's paper vs real numbers.
+7. Scroll to **Paper vs real**: 29 Solana tokens (a fixed basket plus what is trending on CoinGecko right now) ranked by haircut, with the reason for every UNPRICEABLE one.
 
 ## Live vs simulated
 | Feature | State | Evidence / limitation |
@@ -87,6 +88,7 @@ The haircut is computed from this data by deterministic rules, and the data sour
 | Deterministic haircut engine | Live | `src/core/haircut.ts`, unit tests |
 | Jupiter exit quote cross-check | Live | quote only, no swap is sent |
 | Solana receipt (Memo) | Live on devnet | not mainnet |
+| Share on X card (1200x630 PNG per verdict or wallet, unfurls on X) | Live | `src/card.ts`, `/api/card`; not offered on failure drills |
 | Wallet bag check (mainnet balances + per-position verdicts) | Live | `src/bag.ts`, `src/integrations/wallet.ts`; largest 8 positions scored, the rest count as $0 |
 | Leaderboard (fixed basket + CoinGecko trending pools) | Live | `src/leaderboard.ts`, 10 min cache, no receipts per row |
 | Failure drills in the UI | Simulated (labelled) | one dependency forced to fail, real code path |
@@ -114,12 +116,12 @@ npm run check -- JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN 100000   # happy pa
 npm run check -- So1aNaTokenThatDoesNotExist11111111111111111         # failure path, exit 2
 npm test
 ```
-API: `GET /api/haircut/:mint?position=100000` · `GET /api/bag/:wallet` · `GET /api/leaderboard?position=100000` · `GET /api/rules`
+API: `GET /api/haircut/:mint?position=100000` · `GET /api/bag/:wallet` · `GET /api/card?mint=&position=` or `?wallet=` (PNG) · `GET /api/leaderboard?position=100000` · `GET /api/rules`
 
 Deploy: import the repo on Vercel and set `COINGECKO_API_KEY`, `SOLANA_CLUSTER=devnet`, `SOLANA_RECEIPT_SECRET`.
 
 ## Tests
-Unit tests cover the math, the happy path, every blocking rule (thin liquidity, young pool, price disagreement, no trades, short history, stale data, CoinGecko failure, Jupiter failure), conservative adjustments, de-duplication, receipt idempotency, and the wallet bag check (sizing, zero for unpriced, RPC failure, both token programs).
+Unit tests cover the math, the happy path, every blocking rule (thin liquidity, young pool, price disagreement, no trades, short history, stale data, CoinGecko failure, Jupiter failure), conservative adjustments, de-duplication, receipt idempotency, and the wallet bag check (sizing, zero for unpriced, RPC failure, both token programs) and the share card (UNPRICEABLE always shows 100%, escaping, PNG size).
 
 ## Limitations
 - Slippage model is constant-product; concentrated-liquidity pools are deeper near spot, so the model is conservative. The live Jupiter quote is the check.
