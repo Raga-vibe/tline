@@ -1,0 +1,20 @@
+
+Jupiter (JUP)  position $100,000
+Status: PRICED   Haircut: 28.7%   Max LTV: 71%
+Realizable: $71,300   Market cap: $675,141,312
+Sellable at 2/5/10% slippage: $31,352 / $80,855 / $170,693
+  PASS  Market data loaded: ok  (no errors)
+  PASS  Data freshness: 1s old  (<= 300s)
+  PASS  Total pool liquidity: $3,072,483  (>= $25,000)
+  PASS  Deepest pool age: 23910h  (>= 72h)
+  PASS  Price spread across pools: 2.5%  (<= 5.0%)
+  PASS  Trades in last 24h: 46458  (>= 10)
+  PASS  Daily price history: 30 days  (>= 7 days)
+  PASS  Independent exit quote (Jupiter): 1.5% impact  (route found)
+  PASS  Model vs live quote: model 6.1% vs live 1.5%  (live <= 2x model)
+  WARN  Top-10 holder share: 64.7%  (<= 50.0% for no penalty)
+Hash: 9b14f1f53c8dbaa36eae917b2f886fcdc0c0b9416c737cd48e773da079393477
+Receipt: https://explorer.solana.com/tx/3gHZatqTAP6m78oVxd3t5UYUD7ktLSxPZDnQ73SrhbLsH1MMLctUF61VrVBUojtSsxf1S9mGB1xU1Z7KpV7g3kE3?cluster=devnet
+Source: coingecko-pro. Data by CoinGecko API
+
+exit=0

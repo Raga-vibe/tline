@@ -1,0 +1,20 @@
+
+Bonk (Bonk)  position $100,000
+Status: PRICED   Haircut: 34.8%   Max LTV: 65%
+Realizable: $65,220   Market cap: $166,245,632
+Sellable at 2/5/10% slippage: $6,733 / $17,364 / $36,657
+  PASS  Market data loaded: ok  (no errors)
+  PASS  Data freshness: 1s old  (<= 300s)
+  PASS  Total pool liquidity: $659,823  (>= $25,000)
+  PASS  Deepest pool age: 5360h  (>= 72h)
+  PASS  Price spread across pools: 0.7%  (<= 5.0%)
+  PASS  Trades in last 24h: 20890  (>= 10)
+  PASS  Daily price history: 30 days  (>= 7 days)
+  PASS  Independent exit quote (Jupiter): 4.0% impact  (route found)
+  PASS  Model vs live quote: model 23.3% vs live 4.0%  (live <= 2x model)
+  PASS  Top-10 holder share: 41.0%  (<= 50.0% for no penalty)
+Hash: b07f98442bc10d12c183aae03699d769bd9fad5c9ba50437cbf8c961837e6364
+Receipt: https://explorer.solana.com/tx/5F7pPQKJiEc3KTDZMQQG7SkQY4vTMKDcNHUhLGMx3C3xTFi2QCYjDsN2SiCjfwsPoQPRHuGY1vfT2P15K17AZodL?cluster=devnet
+Source: coingecko-pro. Data by CoinGecko API
+
+exit=0

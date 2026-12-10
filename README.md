@@ -8,6 +8,15 @@ TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail toke
 
 > Built for **Long Tail**, the CoinGecko API x Superteam Solana hackathon (Analytics track), Dec 2026. Data by CoinGecko API.
 
+## Proof
+| Sponsor | What runs | Proof |
+|---|---|---|
+| CoinGecko API (Pro, onchain) | token, pools, daily OHLCV, top holders per verdict | [evidence log](docs/evidence/README.md) |
+| Solana | verdict hash written via Memo program (devnet) | [JUP $100k receipt](https://explorer.solana.com/tx/3gHZatqTAP6m78oVxd3t5UYUD7ktLSxPZDnQ73SrhbLsH1MMLctUF61VrVBUojtSsxf1S9mGB1xU1Z7KpV7g3kE3?cluster=devnet) |
+| Jupiter | live exit quote, worse of model and live is used | quote impact in each evidence file |
+
+Real example: **JUP** shows a $675M market cap, but only **$170,693** can be sold at 10% slippage. A $100k position gets a 28.7% haircut; a $1M position gets 62.0%.
+
 ## The problem
 When a protocol accepts a token as collateral, it usually values it at market cap or spot price. For long-tail tokens that number is fiction: a $600M market cap can sit on $3M of pool liquidity. When a liquidation happens, the lender sells into thin pools and eats the gap as bad debt.
 
