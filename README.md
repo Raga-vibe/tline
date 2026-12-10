@@ -18,8 +18,9 @@ TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail toke
 | CoinGecko API (Pro, onchain) | token, pools, daily OHLCV, top holders per verdict; trending pools for the leaderboard; search by name | [live evidence log](docs/evidence/README.md) |
 | Solana | verdict hash written via Memo program (devnet) | [JUP $100k receipt](https://explorer.solana.com/tx/2hmUMGqMar9cxQH4b9vmxAMBhACv1mPUhx2vVNuJN73xHo9qUNfj1e5hU5fKMJCafov8GJgWSLC5TfJ62tBQmwf1?cluster=devnet) · [unknown mint refusal](https://explorer.solana.com/tx/5NtP5J6DhNdHZVdKLM5jxEwsfLy51sR1tQxcgrRuRcpEochN7CDuYR7ozzVwwAKSkhh7NEtwj6axes2T3CPWEjDK?cluster=devnet) |
 | Jupiter | live exit quote, worse of model and live is used | quote impact in each evidence file |
+| Solana wallet reads | any wallet's SPL and Token-2022 balances from mainnet RPC, each position scored at its real size | [sample wallet check](https://tline-nine.vercel.app/?wallet=5dSArCafNYy3AhWYMAY7VT7greBYzsJ4TDfU7jyESBB8) |
 
-Real example (live, Dec 10 2026): **JUP** shows a $661.7M market cap, but only **$171,502** can be sold at 10% slippage. A $100k position gets a 28.7% haircut (max LTV 71%); a $1M position gets 61.9% (max LTV 38%).
+Real example (live, Dec 10 2026): **JUP** shows a $661.7M market cap, but only **$171,502** can be sold at 10% slippage. A $100k position gets a 28.7% haircut (max LTV 71%); a $1M position gets 61.7% (max LTV 38%).
 
 ## Screenshots
 Captured from the live deploy on Dec 10, 2026. Numbers move with the market.
@@ -56,12 +57,14 @@ CoinGecko data is the input to every verdict. Without it there is no number.
 | `/onchain/networks/solana/tokens/{mint}/top_holders` | top-10 holder share for the concentration penalty |
 | `/onchain/search/pools` | search by name in the UI |
 | `/onchain/networks/solana/trending_pools` | live part of the leaderboard basket |
+| `/onchain/simple/networks/solana/token_price/{mints}` | prices every token in a wallet for the bag check, 30 per call |
 
 The haircut is computed from this data by deterministic rules, and the data source is attributed next to every verdict and on the leaderboard.
 
 ## How Solana is used
 - **Solana onchain data:** every pool, reserve, trade and holder TLine scores lives on Solana, read through CoinGecko's onchain API.
 - **Jupiter (Solana's swap router):** a live quote to sell the exact position into USDC. TLine uses the worse of its model and the live quote.
+- **Solana wallets:** paste any address or connect Phantom, Solflare or Backpack. TLine reads every SPL and Token-2022 balance with `getTokenAccountsByOwner` on mainnet (read-only, nothing to sign), then scores each position at its real size. Unpriced or UNPRICEABLE tokens count as $0, and an RPC failure returns no bag instead of an empty one.
 - **Solana program (Memo):** each verdict's sha256 is written in a Memo transaction (devnet), signed by `BF1fE2KE2pmLqqCBAvhi7S44FxFtr6EjNJ2pYvg5Vixa`, so anyone can prove what TLine said and when. Refusals get a receipt too. See the [evidence log](docs/evidence/README.md).
 
 ## Why now, why this approach, why me
@@ -74,7 +77,8 @@ The haircut is computed from this data by deterministic rules, and the data sour
 2. Switch to a **$1M position**. The haircut rises: TLine sizes the exit, not the token.
 3. Click **Jupiter down** (a labelled failure drill). Verdict flips to UNPRICEABLE, 100% haircut.
 4. Click **Solana receipt** under the verdict and match the verdict sha256 to the memo on Solana Explorer.
-5. Scroll to **Paper vs real**: about 30 Solana tokens (a fixed basket plus what is trending on CoinGecko right now) ranked by haircut, with the reason for every UNPRICEABLE one.
+5. Under **Check a whole wallet**, tap **Try a sample whale wallet**: about $1.23M on paper, about $575k as collateral (live numbers move).
+6. Scroll to **Paper vs real**: 29 Solana tokens (a fixed basket plus what is trending on CoinGecko right now) ranked by haircut, with the reason for every UNPRICEABLE one.
 
 ## Live vs simulated
 | Feature | State | Evidence / limitation |
@@ -83,6 +87,7 @@ The haircut is computed from this data by deterministic rules, and the data sour
 | Deterministic haircut engine | Live | `src/core/haircut.ts`, unit tests |
 | Jupiter exit quote cross-check | Live | quote only, no swap is sent |
 | Solana receipt (Memo) | Live on devnet | not mainnet |
+| Wallet bag check (mainnet balances + per-position verdicts) | Live | `src/bag.ts`, `src/integrations/wallet.ts`; largest 8 positions scored, the rest count as $0 |
 | Leaderboard (fixed basket + CoinGecko trending pools) | Live | `src/leaderboard.ts`, 10 min cache, no receipts per row |
 | Failure drills in the UI | Simulated (labelled) | one dependency forced to fail, real code path |
 | Lending integration (reading TLine onchain) | Not built | roadmap |
@@ -109,18 +114,19 @@ npm run check -- JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN 100000   # happy pa
 npm run check -- So1aNaTokenThatDoesNotExist11111111111111111         # failure path, exit 2
 npm test
 ```
-API: `GET /api/haircut/:mint?position=100000` · `GET /api/leaderboard?position=100000` · `GET /api/rules`
+API: `GET /api/haircut/:mint?position=100000` · `GET /api/bag/:wallet` · `GET /api/leaderboard?position=100000` · `GET /api/rules`
 
 Deploy: import the repo on Vercel and set `COINGECKO_API_KEY`, `SOLANA_CLUSTER=devnet`, `SOLANA_RECEIPT_SECRET`.
 
 ## Tests
-Unit tests cover the math, the happy path, every blocking rule (thin liquidity, young pool, price disagreement, no trades, short history, stale data, CoinGecko failure, Jupiter failure), conservative adjustments, de-duplication and receipt idempotency.
+Unit tests cover the math, the happy path, every blocking rule (thin liquidity, young pool, price disagreement, no trades, short history, stale data, CoinGecko failure, Jupiter failure), conservative adjustments, de-duplication, receipt idempotency, and the wallet bag check (sizing, zero for unpriced, RPC failure, both token programs).
 
 ## Limitations
 - Slippage model is constant-product; concentrated-liquidity pools are deeper near spot, so the model is conservative. The live Jupiter quote is the check.
 - Volatility buffer uses 30 daily closes from the deepest pool.
 - Holder data is CoinGecko Beta and can include pool or exchange wallets.
 - Receipts are on devnet.
+- Bag check scores the 8 largest positions; smaller ones and SOL or stablecoins are not scored. Positions under $100 are scored as $100, which only makes them stricter.
 - Only pools that traded in the last 24h count. Idle pools keep stale prices and reserves, so they are ignored rather than allowed to inflate liquidity.
 
 ## Roadmap

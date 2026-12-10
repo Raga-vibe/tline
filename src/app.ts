@@ -8,6 +8,8 @@ import { RULES } from "./core/haircut.js";
 import { CoinGecko } from "./integrations/coingecko.js";
 import type { ExitQuote } from "./core/types.js";
 import { makeLeaderboard } from "./leaderboard.js";
+import { makeBag } from "./bag.js";
+import { walletHoldings } from "./integrations/wallet.js";
 
 // Labelled failure drills for the demo. Real code path, one dependency forced to fail.
 const realCg = new CoinGecko();
@@ -32,6 +34,9 @@ const assess = makeService();
 const preview = makeService({ cg: realCg, receipt: null, evidencePath: null });
 const searchCache = new Map<string, { at: number; hits: unknown }>();
 const board = makeLeaderboard(makeService({ cg: realCg, receipt: null, evidencePath: null }), () => realCg.trendingMints());
+
+// Bag rows reuse the verdict engine without receipts (one receipt per user-requested single verdict).
+const bag = makeBag(preview, (o) => walletHoldings(o), (m) => realCg.prices(m));
 
 function send(res: any, code: number, body: unknown, type = "application/json") {
   res.writeHead(code, { "content-type": type, "access-control-allow-origin": "*", "cache-control": "no-store" });
@@ -71,6 +76,8 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       searchCache.set(q, { at: Date.now(), hits });
       return send(res, 200, hits);
     }
+    const w = url.pathname.match(/^\/api\/bag\/([^/]+)$/);
+    if (w) return send(res, 200, await bag(decodeURIComponent(w[1])));
     const m = url.pathname.match(/^\/api\/haircut\/([^/]+)$/);
     if (m) {
       const position = Number(url.searchParams.get("position") ?? 100000);

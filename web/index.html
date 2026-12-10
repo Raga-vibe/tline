@@ -148,6 +148,24 @@
   .rules td.s { width: 62px; font-weight: 800; font-size: 11px; letter-spacing: .06em; }
   .PASS { color: var(--teal); } .BLOCK { color: var(--red); } .WARN { color: var(--amber); }
 
+
+  /* bag check */
+  .wform { display:grid; grid-template-columns: 1fr auto auto; gap: 8px; background: var(--panel); border:1px solid var(--line); border-radius: 18px; padding: 8px; }
+  .wform input { min-width: 0; background: transparent; border: 0; outline: none; color: var(--ink); font: inherit; font-size: 15px; padding: 10px 12px; }
+  .wform .go { padding: 10px 16px; }
+  .wsub { display:flex; gap: 10px; flex-wrap: wrap; align-items:center; margin-top: 10px; font-size: 13px; color: var(--mute); }
+  .bagsum { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 12px; }
+  .bagsum div { background: var(--panel); border:1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .bagsum b { display:block; font-size: clamp(20px, 3.4vw, 30px); letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .bagsum small { color: var(--mute); font-size: 12px; }
+  .brow { display:grid; grid-template-columns: minmax(120px, 1.4fr) 1fr 1.6fr 1fr; gap: 12px; align-items:center; padding: 12px 18px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .brow:first-child { border-top: 0; }
+  .brow.hd { background: var(--bg2); font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--dim); font-weight: 700; padding: 10px 18px; }
+  .brow .tk { display:flex; align-items:center; gap: 10px; min-width: 0; } .brow .tk b { overflow:hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brow .r { text-align: right; } .brow small { display:block; color: var(--mute); font-size: 12px; }
+  .brow[data-m] { cursor: pointer; } .brow[data-m]:hover { background: rgba(255,255,255,.02); }
+  @media (max-width: 640px) { .wform { grid-template-columns: 1fr 1fr; } .wform input { grid-column: 1 / -1; } .bagsum { grid-template-columns: 1fr; } .brow { grid-template-columns: 1.3fr 1fr 1fr; } .brow .hcc { display:none; } }
+
   /* skeleton */
   .sk { background: linear-gradient(90deg, var(--panel2), #1a2223, var(--panel2)); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 8px; }
   @keyframes sh { to { background-position: -200% 0; } }
@@ -233,7 +251,7 @@
 <div class="wrap">
   <nav>
     <div class="logo"><i></i>TLine</div>
-    <div class="links"><a href="#board">Leaderboard</a><a href="#how">How it works</a><a href="#verify">Verify</a><a href="https://github.com/Raga-vibe/tline" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="links"><a href="#wallet">Wallet</a><a href="#board">Leaderboard</a><a href="#how">How it works</a><a href="#verify">Verify</a><a href="https://github.com/Raga-vibe/tline" target="_blank" rel="noopener">GitHub</a></div>
     <span class="live">Live on Solana</span>
   </nav>
 
@@ -269,6 +287,19 @@
   </div>
 
   <div id="out"></div>
+
+  <section class="sec" id="wallet">
+    <div class="sh">
+      <div><h2>Check a whole wallet</h2><p>Reads every token a Solana wallet holds, straight from mainnet, and prices each position at its real size. Read-only: nothing to sign, no fees.</p></div>
+    </div>
+    <form class="wform" id="wf" autocomplete="off">
+      <input id="wq" placeholder="Paste any Solana wallet address" spellcheck="false" aria-label="Wallet address" />
+      <button type="button" class="ghost" id="wconnect">Connect wallet</button>
+      <button class="go" type="submit">Check bag</button>
+    </form>
+    <div class="wsub">No wallet? <button type="button" class="chip" id="wsample">Try a sample whale wallet</button></div>
+    <div id="bagout"></div>
+  </section>
 
   <section class="sec" id="board">
     <div class="sh">
@@ -542,11 +573,57 @@ function paintBoard() {
   document.querySelectorAll(".lrow[data-m]").forEach(el => { const go = () => { const row = b.rows.find(r => r.mint === el.dataset.m); $("#q").value = row?.symbol || ""; check(el.dataset.m); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
 }
 
+
+/* bag check: read-only wallet holdings (Solana RPC) priced by CoinGecko, each position through the same rules */
+const SAMPLE_WALLET = "5dSArCafNYy3AhWYMAY7VT7greBYzsJ4TDfU7jyESBB8";
+async function checkBag(addr) {
+  addr = (addr || "").trim();
+  if (!MINT_RE.test(addr)) { $("#bagout").innerHTML = `<div class="err">That doesn't look like a Solana wallet address.</div>`; return; }
+  $("#wq").value = addr;
+  const nu = new URL(location.href); nu.searchParams.set("wallet", addr); history.replaceState(null, "", nu);
+  $("#bagout").innerHTML = `<div class="bagsum">${'<div><span class="sk" style="display:block;height:52px"></span></div>'.repeat(3)}</div><div class="board"><div class="brow"><span class="sk" style="height:18px;grid-column:1/-1"></span></div></div><p class="wsub">Reading token accounts on Solana, pricing them with CoinGecko…</p>`;
+  try {
+    const r = await fetch(`/api/bag/${encodeURIComponent(addr)}`); const b = await r.json();
+    if (!r.ok) throw new Error(b.error || "Bag check failed");
+    paintBag(b);
+  } catch (e) { $("#bagout").innerHTML = `<div class="err">${esc(e.message)} No number is shown rather than a guessed one.</div>`; }
+}
+function paintBag(b) {
+  const ratio = b.paperUsd > 0 ? b.collateralUsd / b.paperUsd : 0;
+  const scored = b.rows.filter(x => x.status !== "NOT_SCORED");
+  const label = (x) => x.status === "PRICED" ? `<span class="${risk(x.maxLtv)}">${pct(x.haircut)} cut</span>` : x.status === "UNPRICEABLE" ? '<span class="BLOCK">UNPRICEABLE</span>' : '<span style="color:var(--dim)">not scored</span>';
+  $("#bagout").innerHTML = `<div class="bagsum">
+      <div><span class="k">On paper</span><b>${fmt(b.paperUsd)}</b><small>${b.rows.length} priced token${b.rows.length === 1 ? "" : "s"} of ${b.tokensHeld} held</small></div>
+      <div><span class="k">Worth as collateral</span><b style="color:var(--teal)">${fmt(b.collateralUsd)}</b><small>${pct(ratio, 0)} of paper value survives</small></div>
+      <div><span class="k">Could borrow</span><b>${fmt(b.borrowUsd)}</b><small>at each token's max LTV</small></div>
+    </div>
+    <div class="board">
+      <div class="brow hd"><span>Token</span><span class="r">Value</span><span class="hcc">Verdict at this size</span><span class="r">Collateral</span></div>
+      ${b.rows.map(x => `<div class="brow" ${x.status !== "NOT_SCORED" ? `data-m="${esc(x.mint)}" data-v="${Math.round(x.valueUsd)}" tabindex="0"` : ""}>
+        <span class="tk">${avatar(x.symbol, x.imageUrl)}<span style="min-width:0"><b>${esc(x.symbol === "?" ? x.mint.slice(0, 4) + "…" : x.symbol)}</b><small>${x.amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}</small></span></span>
+        <span class="r">${short(x.valueUsd)}</span>
+        <span class="hcc">${label(x)}${x.status !== "PRICED" && x.reason ? `<small>${esc(x.reason)}</small>` : ""}</span>
+        <span class="r"><b>${short(x.collateralUsd)}</b></span>
+      </div>`).join("") || '<div class="brow"><span style="grid-column:1/-1;color:var(--mute)">No priced tokens in this wallet.</span></div>'}
+      <div class="battr"><span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(b.attribution)}</a> · balances read from Solana mainnet</span><span>${b.excluded.length ? "SOL and stablecoins not scored · " : ""}${b.unpricedCount ? b.unpricedCount + " unpriced token" + (b.unpricedCount === 1 ? "" : "s") + " count as $0 · " : ""}${new Date(b.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${b.cached ? " · cached" : ""}</span></div>
+    </div>`;
+  document.querySelectorAll(".brow[data-m]").forEach(el => { const go = () => { const v = Number(el.dataset.v); const pos = v >= 1000000 ? 1000000 : v >= 100000 ? 100000 : 10000; setPos(pos); check(el.dataset.m); scrollTo({ top: $("#out").offsetTop - 80, behavior: reduceMotion ? "auto" : "smooth" }); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
+}
+$("#wf").addEventListener("submit", (e) => { e.preventDefault(); checkBag($("#wq").value); });
+$("#wsample").addEventListener("click", () => checkBag(SAMPLE_WALLET));
+$("#wconnect").addEventListener("click", async () => {
+  const w = window.phantom?.solana || window.solflare || window.backpack || window.solana;
+  if (!w?.connect) { toast("No Solana wallet found in this browser. Paste an address instead."); return; }
+  try { const res = await w.connect({ onlyIfTrusted: false }); const pk = (res?.publicKey || w.publicKey)?.toString(); if (pk) checkBag(pk); }
+  catch { toast("Wallet connection was cancelled."); }
+});
+
 /* boot: shared link → that verdict; otherwise a JUP preview (no receipt written) */
 const u = new URL(location.href);
 const p0 = Number(u.searchParams.get("position")); if ([10000, 100000, 1000000].includes(p0)) setPos(p0);
 const m0 = u.searchParams.get("mint"), s0 = u.searchParams.get("simulate");
 loadBoard();
+const w0 = u.searchParams.get("wallet"); if (w0 && MINT_RE.test(w0)) checkBag(w0);
 if (m0 && MINT_RE.test(m0)) check(m0, { sim: ["outage", "jupiter_down"].includes(s0) ? s0 : null });
 else { state.mint = JUP; check(JUP, { preview: true, quiet: true }); }
 </script>

@@ -143,6 +143,27 @@ export class CoinGecko {
     return parseSearch(await res.json());
   }
 
+  /** USD prices for up to 30 Solana mints per call (CoinGecko onchain simple token price). */
+  async prices(mints: string[]): Promise<Record<string, number>> {
+    const out: Record<string, number> = {};
+    const root = this.base.replace(/\/networks\/solana$/, "");
+    for (let i = 0; i < mints.length; i += 30) {
+      const chunk = mints.slice(i, i + 30);
+      this.calls++;
+      const res = await this.f(`${root}/simple/networks/solana/token_price/${chunk.join(",")}`, {
+        headers: this.headers,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`CoinGecko ${res.status} on /simple/token_price`);
+      const j: any = await res.json();
+      for (const [m, v] of Object.entries(j?.data?.attributes?.token_prices ?? {})) {
+        const n = num(v);
+        if (n > 0) out[m] = n;
+      }
+    }
+    return out;
+  }
+
   /** Base-token mints of Solana pools trending on CoinGecko right now. */
   async trendingMints(): Promise<string[]> {
     const r = await this.get(`/trending_pools?page=1`);
