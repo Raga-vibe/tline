@@ -48,7 +48,7 @@
   .gap .real .v { color: var(--teal); }
 
   /* search */
-  .search { margin-top: 30px; background: var(--panel); border:1px solid var(--line); border-radius: 22px; padding: 10px; display:grid; grid-template-columns: 1fr auto auto; gap: 8px; position: relative; }
+  .search { z-index: 30; margin-top: 30px; background: var(--panel); border:1px solid var(--line); border-radius: 22px; padding: 10px; display:grid; grid-template-columns: 1fr auto auto; gap: 8px; position: relative; }
   .search:focus-within { border-color: var(--line2); box-shadow: 0 0 0 4px rgba(45,212,191,.08); }
   .search input { width: 100%; background: transparent; border: 0; color: var(--ink); font: inherit; font-size: 16px; padding: 12px 12px; outline: none; }
   .search input::placeholder { color: var(--dim); }
@@ -57,7 +57,7 @@
   .seg button.on { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); }
   .go { background: var(--teal); color:#042521; border:0; border-radius: 14px; padding: 0 20px; font-weight: 800; cursor:pointer; min-height: 44px; }
   .go:hover { background: #5eead4; } .go[disabled] { opacity:.55; cursor: progress; }
-  .dd { position:absolute; left:10px; right:10px; top: calc(100% + 6px); background: var(--panel2); border:1px solid var(--line2); border-radius: 16px; padding: 6px; z-index: 20; display:none; box-shadow: 0 20px 50px rgba(0,0,0,.5); max-height: 360px; overflow:auto; }
+  .dd { isolation: isolate; background-color: #141b1c !important; backdrop-filter: blur(8px); position:absolute; left:10px; right:10px; top: calc(100% + 6px); background: var(--panel2); border:1px solid var(--line2); border-radius: 16px; padding: 6px; z-index: 20; display:none; box-shadow: 0 20px 50px rgba(0,0,0,.5); max-height: 360px; overflow:auto; }
   .dd.on { display:block; }
   .dd button { display:flex; width:100%; align-items:center; gap: 10px; background: transparent; border:0; text-align:left; padding: 9px 10px; border-radius: 10px; cursor:pointer; }
   .dd button:hover, .dd button.hl { background: rgba(255,255,255,.04); }
@@ -70,7 +70,7 @@
   .chip.warn { padding-left: 11px; color: var(--red); border-color: rgba(251,113,133,.25); background: rgba(251,113,133,.05); }
 
   /* token avatar */
-  .av { width: 22px; height: 22px; border-radius: 50%; background: var(--line2); flex: none; object-fit: cover; display:inline-grid; place-items:center; font-size: 10px; font-weight:800; color: var(--mute); overflow:hidden; }
+  .av { box-shadow: 0 0 0 1px rgba(255,255,255,.14); background-color: #2a3637; width: 22px; height: 22px; border-radius: 50%; background: var(--line2); flex: none; object-fit: cover; display:inline-grid; place-items:center; font-size: 10px; font-weight:800; color: var(--mute); overflow:hidden; }
   .av.lg { width: 44px; height: 44px; font-size: 15px; }
 
   /* verdict */
@@ -139,14 +139,14 @@
   .stats div { background: var(--panel); border:1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
   .stats b { display:block; font-size: 22px; letter-spacing: -0.02em; margin-top: 2px; }
   .board { background: var(--panel); border:1px solid var(--line); border-radius: 20px; overflow:hidden; }
-  .lrow { display:grid; grid-template-columns: 34px minmax(130px, 1.3fr) 2fr 70px 92px 22px; gap: 12px; align-items:center; padding: 12px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+  .lrow { display:grid; grid-template-columns: 34px minmax(130px, 1.3fr) 2fr 70px 92px 22px; gap: 12px; align-items:center; padding: 12px 20px 12px 16px; border-top: 1px solid var(--line); cursor: pointer; }
   .lrow:first-child { border-top: 0; }
   .lrow:hover { background: rgba(255,255,255,.02); }
   .lrow.hd { cursor: default; background: var(--bg2); font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--dim); font-weight: 700; padding: 10px 16px; }
   .lrow.hd:hover { background: var(--bg2); }
   .lrow .rk { color: var(--dim); font-weight: 700; font-variant-numeric: tabular-nums; }
   .lrow .tk { display:flex; align-items:center; gap: 10px; min-width: 0; }
-  .lrow .tk b { font-size: 15px; } .lrow .tk small { display:block; color: var(--mute); font-size: 12px; white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .lrow .tk b { font-size: 15px; display:inline-block; max-width: 120px; overflow:hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; } .lrow .tk small { display:block; color: var(--mute); font-size: 12px; white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
   .lrow .hc { display:flex; align-items:center; gap: 10px; }
   .lrow .hc .track { flex:1; height: 8px; }
   .lrow .hc .track i { background: linear-gradient(90deg, #f59e0b, var(--red)); }
@@ -154,8 +154,8 @@
   .lrow .lt { font-weight: 800; font-variant-numeric: tabular-nums; }
   .lrow .mc { color: var(--mute); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
   .lrow .mc b { color: var(--ink); display:block; font-size: 14px; }
-  .lrow .ar { color: var(--dim); }
-  .why { grid-column: 2 / -1; color: var(--red); font-size: 12px; margin-top: -4px; }
+  .lrow .ar { color: var(--dim); text-align:center; }
+  .why { grid-column: 2 / -1; color: var(--red); font-size: 12px; margin-top: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tag { font-size: 9px; letter-spacing: .08em; color: var(--amber); border: 1px solid rgba(251,191,36,.3); border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
   .battr { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); display:flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
 
@@ -280,6 +280,7 @@ const esc = (x) => String(x ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&
 const fmt = (n) => n == null ? "n/a" : "$" + Math.round(n).toLocaleString("en-US");
 const short = (n) => n == null ? "n/a" : n >= 1e9 ? "$" + (n/1e9).toFixed(2) + "B" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + (n/1e3).toFixed(n >= 1e5 ? 0 : 1) + "k" : "$" + Math.round(n);
 const pct = (x, d = 1) => x == null ? "n/a" : (x * 100).toFixed(d) + "%";
+const nice = (v) => String(v).replace(/^(\d+)h$/, (m, h) => +h >= 48 ? Math.round(h / 24).toLocaleString("en-US") + " days" : m);
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const logos = {};
@@ -435,7 +436,7 @@ function render(d, preview) {
       </div>
     </div>
     <details><summary>All ${v.rules.length} rules</summary>
-      <div class="rules"><table>${v.rules.map(x => { const st = x.pass ? "PASS" : x.blocking ? "BLOCK" : "WARN"; return `<tr><td class="s ${st}">${st}</td><td>${esc(x.label)}</td><td>${esc(x.value)}</td><td class="mono">${esc(x.threshold)}</td></tr>`; }).join("")}</table>
+      <div class="rules"><table>${v.rules.map(x => { const st = x.pass ? "PASS" : x.blocking ? "BLOCK" : "WARN"; return `<tr><td class="s ${st}">${st}</td><td>${esc(x.label)}</td><td>${esc(nice(x.value))}</td><td class="mono">${esc(x.threshold)}</td></tr>`; }).join("")}</table>
       <div class="mono" style="margin-top:10px">verdict sha256 ${esc(v.hash)}</div></div>
     </details>
     <div class="vfoot">${receipt}<span>${esc(d.attribution)}</span><span>${new Date(v.inputs.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${d.cached ? " · cached" : ""}</span></div>
