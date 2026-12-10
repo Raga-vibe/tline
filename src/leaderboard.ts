@@ -59,7 +59,7 @@ export interface Board {
   rows: Row[];
   priced: number;
   unpriceable: number;
-  attribution: "Data by CoinGecko API";
+  attribution: "Data provided by CoinGecko";
 }
 
 type Assess = (mint: string, positionUsd: number) => Promise<Assessment>;
@@ -120,7 +120,7 @@ export function makeLeaderboard(assess: Assess, trending: Trending, opts: { ttlM
       rows,
       priced: rows.filter((r) => r.status === "PRICED").length,
       unpriceable: rows.filter((r) => r.status === "UNPRICEABLE").length,
-      attribution: "Data by CoinGecko API",
+      attribution: "Data provided by CoinGecko",
     };
   }
 

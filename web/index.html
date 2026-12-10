@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>TLine · What a Solana token is really worth as collateral</title>
-<meta name="description" content="Not market cap. What you could actually sell it for. Collateral haircuts for long-tail Solana tokens from real exit liquidity. Data by CoinGecko API." />
+<meta name="description" content="Not market cap. What you could actually sell it for. Collateral haircuts for long-tail Solana tokens from real exit liquidity. Data provided by CoinGecko." />
 <meta property="og:title" content="TLine · Not market cap. What you could actually sell it for." />
-<meta property="og:description" content="Collateral haircut and max LTV for any Solana token, from real pool depth. Data by CoinGecko API." />
+<meta property="og:description" content="Collateral haircut and max LTV for any Solana token, from real pool depth. Data provided by CoinGecko." />
 <meta name="theme-color" content="#06070d" />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -131,6 +131,7 @@
   .legend { display:flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--mute); }
   .legend span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; background: var(--c); }
   .vfoot { border-top: 1px solid var(--line); padding: 14px 22px; display:flex; flex-wrap: wrap; gap: 10px 18px; align-items:center; font-size: 13px; color: var(--mute); background: var(--bg2); }
+  .cgattr { margin-top: 12px; font-size: 13px; color: var(--mute); } .cgattr a, .vfoot a, .battr a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .vfoot .rc { display:inline-flex; gap:8px; align-items:center; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
   .dot.off { background: var(--dim); }
@@ -245,6 +246,7 @@
       <div class="vs">vs</div>
       <div class="box real"><div class="k">Sellable at 10% slippage</div><div class="v"><span class="sk" style="display:inline-block;width:140px;height:36px"></span></div><div class="s">&nbsp;</div></div>
     </div>
+    <p class="cgattr reveal" style="animation-delay:.32s">Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></p>
   </header>
 
   <form class="search" id="f" autocomplete="off">
@@ -309,7 +311,7 @@
       <div><h4>API</h4><a href="/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000" target="_blank" rel="noopener">/api/haircut</a><a href="/api/leaderboard" target="_blank" rel="noopener">/api/leaderboard</a><a href="/api/rules" target="_blank" rel="noopener">/api/rules</a></div>
       <div><h4>Built with</h4><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a><a href="https://jup.ag" target="_blank" rel="noopener">Jupiter</a><a href="https://github.com/Raga-vibe/tline" target="_blank" rel="noopener">Source on GitHub</a></div>
     </div>
-    <div class="base"><span>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Exit quotes by Jupiter · Receipts on Solana devnet</span><span>Not financial advice. Built for Long Tail, Dec 2026.</span></div>
+    <div class="base"><span>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a> · Exit quotes by Jupiter · Receipts on Solana devnet</span><span>Not financial advice. Built for Long Tail, Dec 2026.</span></div>
     <div class="big">Not market cap.</div>
   </footer>
 </div>
@@ -495,7 +497,7 @@ function render(d, preview) {
       <div class="rules"><table>${v.rules.map((x, i) => { const st = x.pass ? "PASS" : x.blocking ? "BLOCK" : "WARN"; return `<tr style="animation-delay:${i * 70}ms"><td class="s ${st}">${st}</td><td>${esc(x.label)}</td><td>${esc(nice(x.value))}</td><td class="mono">${esc(x.threshold)}</td></tr>`; }).join("")}</table>
       <div class="mono" style="margin-top:10px">verdict sha256 ${esc(v.hash)}</div></div>
     </details>
-    <div class="vfoot">${receipt}<span>${esc(d.attribution)}</span><span>${new Date(v.inputs.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${d.cached ? " · cached" : ""}</span></div>
+    <div class="vfoot">${receipt}<span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(d.attribution)}</a></span><span>${new Date(v.inputs.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${d.cached ? " · cached" : ""}</span></div>
   </div>`;
   ticks($("#out"));
   requestAnimationFrame(() => { const g = $("#out .gauge i"); if (g) g.style.left = `calc(${Math.round(v.maxLtv * 100)}% - 1px)`; });
@@ -536,7 +538,7 @@ function paintBoard() {
       <span class="ar">›</span>
       ${!ok && x.reason ? `<span class="why">${esc(x.reason)}</span>` : ""}
     </div>`; }).join("") +
-    `<div class="battr"><span>${esc(b.attribution)}</span><span>${short(b.positionUsd)} position · updated ${new Date(b.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${b.cached ? " · cached" : ""}</span></div>`;
+    `<div class="battr"><span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(b.attribution)}</a></span><span>${short(b.positionUsd)} position · updated ${new Date(b.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${b.cached ? " · cached" : ""}</span></div>`;
   document.querySelectorAll(".lrow[data-m]").forEach(el => { const go = () => { const row = b.rows.find(r => r.mint === el.dataset.m); $("#q").value = row?.symbol || ""; check(el.dataset.m); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
 }
 

@@ -27,7 +27,7 @@ describe("leaderboard", () => {
     const last = b.rows.slice(-2).map((r) => r.status);
     expect(last).toEqual(["UNPRICEABLE", "UNPRICEABLE"]);
     expect(b.rows.find((r) => r.mint === BASKET[0].mint)?.reason).toContain("404");
-    expect(b.attribution).toBe("Data by CoinGecko API");
+    expect(b.attribution).toBe("Data provided by CoinGecko");
   });
 
   it("still ranks the basket when trending fails, and caches", async () => {

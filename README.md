@@ -6,11 +6,11 @@ TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail toke
 
 ![CI](https://github.com/Raga-vibe/tline/actions/workflows/ci.yml/badge.svg)
 
-**Live demo: https://tline-nine.vercel.app** · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
+**Live demo: https://tline-nine.vercel.app** · [Demo video (1:28, captioned)](docs/demo/tline-demo.mp4) · [Pitch deck (PDF)](docs/TLine-deck.pdf) · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
 
 ![TLine: JUP market cap vs what is actually sellable, with a live verdict](docs/screenshots/hero.png)
 
-> Built for **Long Tail**, the CoinGecko API x Superteam Solana hackathon (Analytics track), Dec 2026. Data by CoinGecko API.
+> Built for **Long Tail**, the CoinGecko API x Superteam Solana hackathon (Analytics track), Dec 2026. Data provided by [CoinGecko](https://www.coingecko.com/en/api).
 
 ## Proof
 | Sponsor | What runs | Proof |
@@ -44,6 +44,30 @@ Paste a mint and a position size. TLine:
 5. Writes the verdict hash to **Solana** (Memo program, devnet) so anyone can prove what TLine said and when.
 
 **Failure rule:** missing, stale or contradictory data never produces a better number. It produces UNPRICEABLE.
+
+## How CoinGecko API is used
+CoinGecko data is the input to every verdict. Without it there is no number.
+
+| Endpoint (onchain, network `solana`) | What TLine does with it |
+|---|---|
+| `/onchain/networks/solana/tokens/{mint}` | name, symbol, logo, market cap, price |
+| `/onchain/networks/solana/tokens/{mint}/pools` | every pool, its reserves and 24h trades; idle pools are dropped |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/day` | 30 daily closes from the deepest pool for the volatility buffer |
+| `/onchain/networks/solana/tokens/{mint}/top_holders` | top-10 holder share for the concentration penalty |
+| `/onchain/search/pools` | search by name in the UI |
+| `/onchain/networks/solana/trending_pools` | live part of the leaderboard basket |
+
+The haircut is computed from this data by deterministic rules, and the data source is attributed next to every verdict and on the leaderboard.
+
+## How Solana is used
+- **Solana onchain data:** every pool, reserve, trade and holder TLine scores lives on Solana, read through CoinGecko's onchain API.
+- **Jupiter (Solana's swap router):** a live quote to sell the exact position into USDC. TLine uses the worse of its model and the live quote.
+- **Solana program (Memo):** each verdict's sha256 is written in a Memo transaction (devnet), signed by `BF1fE2KE2pmLqqCBAvhi7S44FxFtr6EjNJ2pYvg5Vixa`, so anyone can prove what TLine said and when. Refusals get a receipt too. See the [evidence log](docs/evidence/README.md).
+
+## Why now, why this approach, why me
+- **Why now:** Solana lending keeps adding long-tail collateral, and launchpads mint thousands of tokens whose market cap is far larger than any pool can absorb.
+- **Why this approach:** a lender needs a number it can defend. Deterministic rules on live pool depth, checked against a real Jupiter quote and receipted onchain, are auditable. A model's opinion is not.
+- **Why me:** I build verification tools (verdicts, receipts, fail-safe rules) and studied statistics, which is what a haircut is: a volatility and liquidity estimate with a safety margin.
 
 ## Verify in 2 minutes
 1. Open **https://tline-nine.vercel.app**. The top of the page already compares JUP's market cap with what is sellable at 10% slippage. Search any token by name, or click **JUP** for a full check with a receipt.
@@ -104,4 +128,4 @@ Unit tests cover the math, the happy path, every blocking rule (thin liquidity, 
 - Watchlist with alerts when a collateral token's haircut crosses a threshold
 
 ---
-Data by [CoinGecko API](https://www.coingecko.com/en/api). MIT licensed.
+Data provided by [CoinGecko](https://www.coingecko.com/en/api). MIT licensed.

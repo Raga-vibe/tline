@@ -66,7 +66,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       if (q.length < 2 || q.length > 40) return send(res, 400, { error: "q must be 2 to 40 characters" });
       const hit = searchCache.get(q);
       if (hit && Date.now() - hit.at < 5 * 60_000) return send(res, 200, hit.hits);
-      const hits = { query: q, results: await realCg.search(q), attribution: "Data by CoinGecko API" };
+      const hits = { query: q, results: await realCg.search(q), attribution: "Data provided by CoinGecko" };
       if (searchCache.size > 500) searchCache.clear();
       searchCache.set(q, { at: Date.now(), hits });
       return send(res, 200, hits);

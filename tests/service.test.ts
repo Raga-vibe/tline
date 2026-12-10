@@ -32,7 +32,7 @@ describe("service", () => {
     const r = await assess(MINT, 100_000);
     expect(q).not.toHaveBeenCalled();
     expect(r.verdict.status).toBe("UNPRICEABLE");
-    expect(r.attribution).toBe("Data by CoinGecko API");
+    expect(r.attribution).toBe("Data provided by CoinGecko");
   });
 
   it("writes a receipt once per verdict", async () => {

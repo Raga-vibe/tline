@@ -11,7 +11,7 @@ export interface Assessment {
   receipt: Receipt | null;
   token: { name: string; symbol: string; imageUrl: string | null; priceUsd: number; fdvUsd: number | null };
   pools: TokenSnapshot["pools"];
-  attribution: "Data by CoinGecko API";
+  attribution: "Data provided by CoinGecko";
   cached: boolean;
 }
 
@@ -50,7 +50,7 @@ export function makeService(deps: Deps = {}) {
       receipt: r,
       token: { name: snap.name, symbol: snap.symbol, imageUrl: snap.imageUrl ?? null, priceUsd: snap.priceUsd, fdvUsd: snap.fdvUsd },
       pools: snap.pools,
-      attribution: "Data by CoinGecko API",
+      attribution: "Data provided by CoinGecko",
       cached: false,
     };
     if (evidencePath) {
