@@ -6,7 +6,7 @@ TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail toke
 
 ![CI](https://github.com/Raga-vibe/tline/actions/workflows/ci.yml/badge.svg)
 
-**Live demo: https://tline-nine.vercel.app** · [Demo video (1:28, captioned)](docs/demo/tline-demo.mp4) · [Pitch deck (PDF)](docs/TLine-deck.pdf) · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
+**Live demo: https://tline-nine.vercel.app** · [Demo video (1:28, captioned)](docs/demo/tline-demo.mp4) · [Pitch deck (PDF)](docs/TLine-deck.pdf) · [Build log on X](https://x.com/ragacrypt/status/2131074081827246157) · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
 
 ![TLine: JUP market cap vs what is actually sellable, with a live verdict](docs/screenshots/hero.png)
 
