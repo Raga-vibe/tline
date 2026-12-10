@@ -7,40 +7,58 @@
 <meta name="description" content="Not market cap. What you could actually sell it for. Collateral haircuts for long-tail Solana tokens from real exit liquidity. Data by CoinGecko API." />
 <meta property="og:title" content="TLine · Not market cap. What you could actually sell it for." />
 <meta property="og:description" content="Collateral haircut and max LTV for any Solana token, from real pool depth. Data by CoinGecko API." />
-<meta name="theme-color" content="#07090a" />
+<meta name="theme-color" content="#06070d" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg:#07090a; --bg2:#0c1011; --panel:#101516; --panel2:#141b1c; --line:#1d2627; --line2:#273334;
-    --ink:#ecf3f1; --mute:#8a9c99; --dim:#5d6d6a;
-    --teal:#2dd4bf; --teal2:#14b8a6; --red:#fb7185; --amber:#fbbf24;
-    --r:18px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bg:#06070d; --bg2:#0a0c14; --panel:#0e111b; --panel2:#131725; --line:#1b2031; --line2:#2a3048;
+    --ink:#eef1f8; --mute:#8d95ab; --dim:#5b6380;
+    --teal:#19fb9b; --teal2:#0fd98a; --violet:#9945ff; --red:#ff5c7a; --amber:#ffb547;
+    --grad: linear-gradient(90deg, #9945ff 0%, #6e7bff 45%, #19fb9b 100%);
+    --r:18px; --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin:0; background: radial-gradient(1200px 600px at 80% -10%, rgba(45,212,191,.09), transparent 60%), var(--bg); color:var(--ink);
-    font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  body { margin:0; background:
+      radial-gradient(900px 520px at 85% -8%, rgba(153,69,255,.16), transparent 60%),
+      radial-gradient(700px 420px at 0% 10%, rgba(25,251,155,.07), transparent 60%), var(--bg); color:var(--ink);
+    font-feature-settings: "cv11", "ss01"; font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
   a { color: var(--teal); text-decoration: none; } a:hover { text-decoration: underline; }
   button { font: inherit; color: inherit; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 96px; }
+  .gridbg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 44px 44px; animation: drift 40s linear infinite;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%); }
+  @keyframes drift { to { background-position: 44px 44px; } }
+  .wrap { position: relative; max-width: 1040px; margin: 0 auto; padding: 0 20px 96px; }
 
   /* nav */
   nav { display:flex; align-items:center; justify-content:space-between; padding: 18px 0; }
   .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.03em; display:flex; align-items:center; gap:8px; }
-  .logo i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--teal), #0e7490); display:inline-block; position:relative; }
-  .logo i::after { content:""; position:absolute; left:5px; right:5px; top:10px; height:2px; background:#05201d; border-radius:2px; }
+  .logo i { width: 22px; height: 22px; border-radius: 6px; background: var(--grad); display:inline-block; position:relative; }
+  .logo i::after { content:""; position:absolute; left:5px; right:5px; top:10px; height:2px; background:#06070d; border-radius:2px; }
   nav .links { display:flex; gap: 18px; font-size: 14px; color: var(--mute); }
   nav .links a { color: var(--mute); }
   .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; color: var(--mute); border:1px solid var(--line); padding:4px 10px; border-radius:999px; }
-  .live::before { content:""; width:7px; height:7px; border-radius:50%; background: var(--teal); box-shadow: 0 0 0 3px rgba(45,212,191,.18); }
+  .live::before { content:""; width:7px; height:7px; border-radius:50%; background: var(--teal); box-shadow: 0 0 0 3px rgba(25,251,155,.18); animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(25,251,155,0); } }
 
   /* hero */
   .hero { padding: 36px 0 8px; }
   .hero h1 { font-size: clamp(34px, 6.4vw, 62px); line-height: 1.02; margin: 0; letter-spacing: -0.045em; font-weight: 800; }
-  .hero h1 em { font-style: normal; color: var(--teal); }
+  .hero h1 em { font-style: normal; background: var(--grad); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: flow 6s ease-in-out infinite alternate; }
+  @keyframes flow { to { background-position: 100% 0; } }
+  .reveal { opacity: 0; transform: translateY(10px); filter: blur(6px); animation: rv .7s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rv { to { opacity: 1; transform: none; filter: none; } }
+  .eyebrow { display:inline-flex; gap: 8px; align-items:center; font-size: 12px; font-weight: 600; color: var(--mute); border: 1px solid var(--line); background: rgba(14,17,27,.7); border-radius: 999px; padding: 5px 12px 5px 6px; margin-bottom: 18px; }
+  .eyebrow b { background: var(--grad); color: #06070d; border-radius: 999px; padding: 2px 8px; font-size: 11px; }
   .hero p.lead { color: var(--mute); font-size: clamp(16px, 2.2vw, 19px); max-width: 640px; margin: 16px 0 0; }
   .gap { margin-top: 28px; display:grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; }
   .gap .box { background: var(--panel); border:1px solid var(--line); border-radius: var(--r); padding: 18px 20px; }
-  .gap .box.real { border-color: rgba(45,212,191,.35); background: linear-gradient(180deg, rgba(45,212,191,.07), var(--panel)); }
+  .gap .box.real { border-color: rgba(25,251,155,.3); background: linear-gradient(180deg, rgba(25,251,155,.07), var(--panel)); }
+  .gap .box.ratio { border-color: rgba(153,69,255,.35); background: linear-gradient(180deg, rgba(153,69,255,.1), var(--panel)); }
+  .gap .box.ratio .v { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .gap .vs { align-self:center; color: var(--dim); font-weight:700; font-size: 13px; }
   .k { color: var(--mute); font-size: 12px; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
   .gap .v { font-size: clamp(28px, 4.6vw, 40px); font-weight: 800; letter-spacing: -0.035em; margin-top: 4px; }
@@ -49,14 +67,16 @@
 
   /* search */
   .search { z-index: 30; margin-top: 30px; background: var(--panel); border:1px solid var(--line); border-radius: 22px; padding: 10px; display:grid; grid-template-columns: 1fr auto auto; gap: 8px; position: relative; }
-  .search:focus-within { border-color: var(--line2); box-shadow: 0 0 0 4px rgba(45,212,191,.08); }
+  .search:focus-within { border-color: rgba(153,69,255,.5); box-shadow: 0 0 0 4px rgba(153,69,255,.12); }
   .search input { width: 100%; background: transparent; border: 0; color: var(--ink); font: inherit; font-size: 16px; padding: 12px 12px; outline: none; }
   .search input::placeholder { color: var(--dim); }
-  .seg { display:flex; background: var(--bg2); border:1px solid var(--line); border-radius: 14px; padding: 3px; }
+  .seg { position: relative; display:flex; background: var(--bg2); border:1px solid var(--line); border-radius: 14px; padding: 3px; }
   .seg button { background: transparent; border:0; padding: 8px 12px; border-radius: 11px; cursor:pointer; color: var(--mute); font-weight:600; font-size: 14px; }
-  .seg button.on { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); }
-  .go { background: var(--teal); color:#042521; border:0; border-radius: 14px; padding: 0 20px; font-weight: 800; cursor:pointer; min-height: 44px; }
-  .go:hover { background: #5eead4; } .go[disabled] { opacity:.55; cursor: progress; }
+  .seg button { position: relative; z-index: 1; transition: color .2s; }
+  .seg button.on { color: var(--ink); }
+  .seg .pill { position:absolute; top:3px; bottom:3px; border-radius: 11px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line2); transition: left .35s cubic-bezier(.3,1.3,.5,1), width .35s cubic-bezier(.3,1.3,.5,1); }
+  .go { background: var(--grad); color:#06070d; box-shadow: 0 8px 30px -10px rgba(153,69,255,.6); border:0; border-radius: 14px; padding: 0 20px; font-weight: 800; cursor:pointer; min-height: 44px; }
+  .go:hover { filter: brightness(1.1); } .go[disabled] { opacity:.55; cursor: progress; }
   .dd { isolation: isolate; background-color: #141b1c !important; backdrop-filter: blur(8px); position:absolute; left:10px; right:10px; top: calc(100% + 6px); background: var(--panel2); border:1px solid var(--line2); border-radius: 16px; padding: 6px; z-index: 20; display:none; box-shadow: 0 20px 50px rgba(0,0,0,.5); max-height: 360px; overflow:auto; }
   .dd.on { display:block; }
   .dd button { display:flex; width:100%; align-items:center; gap: 10px; background: transparent; border:0; text-align:left; padding: 9px 10px; border-radius: 10px; cursor:pointer; }
@@ -67,7 +87,7 @@
   .quick { display:flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items:center; color: var(--dim); font-size: 13px; }
   .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background: var(--panel); border-radius:999px; padding: 5px 11px 5px 6px; cursor:pointer; font-size: 13px; font-weight:600; }
   .chip:hover { border-color: var(--line2); }
-  .chip.warn { padding-left: 11px; color: var(--red); border-color: rgba(251,113,133,.25); background: rgba(251,113,133,.05); }
+  .chip.warn { padding-left: 11px; color: var(--red); border-color: rgba(255,92,122,.25); background: rgba(255,92,122,.05); }
 
   /* token avatar */
   .av { box-shadow: 0 0 0 1px rgba(255,255,255,.14); background-color: #2a3637; width: 22px; height: 22px; border-radius: 50%; background: var(--line2); flex: none; object-fit: cover; display:inline-grid; place-items:center; font-size: 10px; font-weight:800; color: var(--mute); overflow:hidden; }
@@ -81,27 +101,30 @@
   .vhead .meta { color: var(--mute); font-size: 13px; }
   .vhead .right { margin-left:auto; display:flex; gap:8px; align-items:center; }
   .badge { font-weight: 800; font-size: 11px; letter-spacing: .1em; padding: 6px 10px; border-radius: 8px; }
-  .PRICED { background: rgba(45,212,191,.12); color: var(--teal); }
-  .UNPRICEABLE { background: rgba(251,113,133,.12); color: var(--red); }
+  .PRICED { background: rgba(25,251,155,.12); color: var(--teal); }
+  .UNPRICEABLE { background: rgba(255,92,122,.12); color: var(--red); }
+  .r-ok { color: var(--teal); } .r-mid { color: var(--amber); } .r-bad { color: var(--red); }
   .ghost { background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; cursor:pointer; font-size: 13px; color: var(--mute); font-weight:600; }
   .ghost:hover { color: var(--ink); border-color: var(--line2); }
   .vbody { padding: 22px; display:grid; grid-template-columns: 1.1fr 1fr; gap: 28px; }
   .ltv { display:flex; align-items:flex-end; gap: 22px; flex-wrap: wrap; }
   .ltv .n { font-size: clamp(56px, 9vw, 84px); font-weight: 800; letter-spacing: -0.06em; line-height: .9; }
-  .ltv .n.red { color: var(--red); }
+  .ltv .n.r-ok { color: var(--teal); } .ltv .n.r-mid { color: var(--amber); } .ltv .n.r-bad, .ltv .n.red { color: var(--red); }
+  .gauge { height: 6px; border-radius: 4px; margin-top: 12px; background: linear-gradient(90deg, var(--red), var(--amber) 45%, var(--teal)); position: relative; max-width: 300px; }
+  .gauge i { position:absolute; top:-5px; width: 3px; height: 16px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 3px rgba(6,7,13,.8); transition: left .8s cubic-bezier(.2,.8,.2,1); }
   .ltv .side b { display:block; font-size: 22px; letter-spacing:-0.02em; }
   .ltv .side div + div { margin-top: 10px; }
   .plain { margin-top: 18px; font-size: 16px; color: var(--ink); max-width: 440px; }
   .plain span { color: var(--mute); }
-  .reasons { margin-top: 16px; background: rgba(251,113,133,.06); border: 1px solid rgba(251,113,133,.2); border-radius: 14px; padding: 12px 14px; color: #fecdd3; font-size: 14px; }
+  .reasons { margin-top: 16px; background: rgba(255,92,122,.06); border: 1px solid rgba(255,92,122,.2); border-radius: 14px; padding: 12px 14px; color: #fecdd3; font-size: 14px; }
   .reasons li { margin: 2px 0; } .reasons ul { margin: 6px 0 0; padding-left: 18px; }
-  .sim { margin: 0 22px; margin-top: 18px; background: rgba(251,191,36,.08); color: var(--amber); border: 1px solid rgba(251,191,36,.25); border-radius: 12px; padding: 9px 12px; font-size: 13px; }
+  .sim { margin: 0 22px; margin-top: 18px; background: rgba(255,181,71,.08); color: var(--amber); border: 1px solid rgba(255,181,71,.25); border-radius: 12px; padding: 9px 12px; font-size: 13px; }
   .ladder .row { display:grid; grid-template-columns: 92px 1fr 88px; gap: 10px; align-items:center; margin: 10px 0; font-size: 14px; }
   .ladder .row .lab { color: var(--mute); }
   .ladder .row .val { text-align:right; font-weight:700; font-variant-numeric: tabular-nums; }
   .track { height: 10px; background: var(--bg2); border-radius: 6px; overflow:hidden; border: 1px solid var(--line); }
-  .track i { display:block; height:100%; background: linear-gradient(90deg, var(--teal2), var(--teal)); border-radius: 6px; min-width: 3px; transition: width .6s ease; }
-  .track.cap i { background: #33403f; }
+  .track i { display:block; height:100%; background: var(--grad); border-radius: 6px; min-width: 3px; transition: width .6s ease; }
+  .track.cap i { background: #3a4160; }
   .note { color: var(--dim); font-size: 12px; margin-top: 6px; }
   .parts { display:flex; height: 10px; border-radius: 6px; overflow:hidden; background: var(--bg2); border:1px solid var(--line); margin-top: 8px; }
   .parts i { display:block; height:100%; }
@@ -120,6 +143,7 @@
   .rules { padding: 0 22px 18px; }
   .rules table { width:100%; border-collapse: collapse; font-size: 13px; }
   .rules td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  details[open] .rules tr { opacity: 0; animation: rv .4s ease forwards; }
   .rules td.s { width: 62px; font-weight: 800; font-size: 11px; letter-spacing: .06em; }
   .PASS { color: var(--teal); } .BLOCK { color: var(--red); } .WARN { color: var(--amber); }
 
@@ -149,25 +173,32 @@
   .lrow .tk b { font-size: 15px; display:inline-block; max-width: 120px; overflow:hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; } .lrow .tk small { display:block; color: var(--mute); font-size: 12px; white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
   .lrow .hc { display:flex; align-items:center; gap: 10px; }
   .lrow .hc .track { flex:1; height: 8px; }
-  .lrow .hc .track i { background: linear-gradient(90deg, #f59e0b, var(--red)); }
+  .lrow .hc .track i { background: var(--sev, var(--amber)); }
   .lrow .hc span { width: 52px; text-align:right; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
   .lrow .lt { font-weight: 800; font-variant-numeric: tabular-nums; }
   .lrow .mc { color: var(--mute); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
   .lrow .mc b { color: var(--ink); display:block; font-size: 14px; }
   .lrow .ar { color: var(--dim); text-align:center; }
   .why { grid-column: 2 / -1; color: var(--red); font-size: 12px; margin-top: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tag { font-size: 9px; letter-spacing: .08em; color: var(--amber); border: 1px solid rgba(251,191,36,.3); border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
+  .tag { font-size: 9px; letter-spacing: .08em; color: var(--amber); border: 1px solid rgba(255,181,71,.3); border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
   .battr { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); display:flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
 
   .how { display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .how div { background: var(--panel); border:1px solid var(--line); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--mute); }
   .how b { color: var(--ink); display:block; margin: 6px 0 4px; font-size: 15px; }
-  .how .n { font-family: var(--mono); color: var(--teal); font-size: 12px; }
+  .how .n { font-family: var(--mono); font-size: 11px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+  .how div { transition: transform .25s, border-color .25s; } .how div:hover { transform: translateY(-3px); border-color: var(--line2); }
   .steps { counter-reset: s; display:grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
   .steps li { counter-increment: s; background: var(--panel); border:1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 52px; position: relative; color: var(--mute); font-size: 14px; }
-  .steps li::before { content: counter(s); position:absolute; left: 16px; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: rgba(45,212,191,.12); color: var(--teal); font-weight: 800; font-size: 13px; display:grid; place-items:center; }
+  .steps li::before { content: counter(s); position:absolute; left: 16px; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: rgba(153,69,255,.16); color: #c4a3ff; font-weight: 800; font-size: 13px; display:grid; place-items:center; }
   .steps b { color: var(--ink); }
-  footer { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; display:flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  footer { margin-top: 72px; padding: 32px 0 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
+  footer .cols { display:grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 24px; }
+  footer h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .09em; color: var(--dim); }
+  footer .cols a { display:block; color: var(--mute); margin: 6px 0; } footer .cols a:hover { color: var(--ink); }
+  footer .base { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); display:flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--dim); font-size: 12px; }
+  footer .big { font-size: clamp(40px, 9vw, 96px); font-weight: 800; letter-spacing: -0.06em; line-height: .9; margin-top: 28px; background: linear-gradient(180deg, #1d2236, transparent); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; }
+  @media (max-width: 640px) { footer .cols { grid-template-columns: 1fr 1fr; } }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   .err { color: var(--red); padding: 16px; }
@@ -192,9 +223,11 @@
     .vhead .right { margin-left: 0; width: 100%; }
     .ladder .row { grid-template-columns: 76px 1fr 78px; }
   }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; filter: none; } }
 </style>
 </head>
 <body>
+<div class="gridbg"></div>
 <div class="wrap">
   <nav>
     <div class="logo"><i></i>TLine</div>
@@ -203,9 +236,10 @@
   </nav>
 
   <header class="hero">
-    <h1>Not market cap.<br><em>What you could actually sell it for.</em></h1>
-    <p class="lead">TLine tells a lender how much a Solana token is really worth as collateral: a haircut and a max loan-to-value, priced from the liquidity that exists today. If the data is stale or missing, the answer is zero.</p>
-    <div class="gap" id="gap">
+    <span class="eyebrow reveal"><b>Live</b>Collateral risk for Solana's long tail</span>
+    <h1 class="reveal" style="animation-delay:.08s">Not market cap.<br><em>What you could actually sell it for.</em></h1>
+    <p class="lead reveal" style="animation-delay:.18s">TLine tells a lender how much a Solana token is really worth as collateral: a haircut and a max loan-to-value, priced from the liquidity that exists today. If the data is stale or missing, the answer is zero.</p>
+    <div class="gap reveal" id="gap" style="animation-delay:.28s">
       <div class="box"><div class="k" id="gapK1">Market cap</div><div class="v"><span class="sk" style="display:inline-block;width:160px;height:36px"></span></div><div class="s">&nbsp;</div></div>
       <div class="vs">vs</div>
       <div class="box real"><div class="k">Sellable at 10% slippage</div><div class="v"><span class="sk" style="display:inline-block;width:140px;height:36px"></span></div><div class="s">&nbsp;</div></div>
@@ -214,7 +248,7 @@
 
   <form class="search" id="f" autocomplete="off">
     <input id="q" placeholder="Search a token (BONK, JUP, WIF) or paste a mint" spellcheck="false" aria-label="Token" />
-    <div class="seg" id="seg" role="group" aria-label="Position size">
+    <div class="seg" id="seg" role="group" aria-label="Position size"><span class="pill"></span>
       <button type="button" data-p="10000">$10k</button>
       <button type="button" data-p="100000" class="on">$100k</button>
       <button type="button" data-p="1000000">$1M</button>
@@ -268,8 +302,14 @@
   </section>
 
   <footer>
-    <span>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Exit quotes by Jupiter · Receipts on Solana devnet</span>
-    <span>Not financial advice. Devnet receipts only. <a href="https://github.com/Raga-vibe/tline" target="_blank" rel="noopener">Source</a></span>
+    <div class="cols">
+      <div><div class="logo" style="font-size:18px"><i></i>TLine</div><p style="margin:10px 0 0;max-width:300px">Collateral haircuts for long-tail Solana tokens, priced from the liquidity that exists today.</p></div>
+      <div><h4>Product</h4><a href="#board">Leaderboard</a><a href="#how">How it works</a><a href="#verify">Verify in 2 minutes</a></div>
+      <div><h4>API</h4><a href="/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000" target="_blank" rel="noopener">/api/haircut</a><a href="/api/leaderboard" target="_blank" rel="noopener">/api/leaderboard</a><a href="/api/rules" target="_blank" rel="noopener">/api/rules</a></div>
+      <div><h4>Built with</h4><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a><a href="https://jup.ag" target="_blank" rel="noopener">Jupiter</a><a href="https://github.com/Raga-vibe/tline" target="_blank" rel="noopener">Source on GitHub</a></div>
+    </div>
+    <div class="base"><span>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Exit quotes by Jupiter · Receipts on Solana devnet</span><span>Not financial advice. Built for Long Tail, Dec 2026.</span></div>
+    <div class="big">Not market cap.</div>
   </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -281,6 +321,19 @@ const fmt = (n) => n == null ? "n/a" : "$" + Math.round(n).toLocaleString("en-US
 const short = (n) => n == null ? "n/a" : n >= 1e9 ? "$" + (n/1e9).toFixed(2) + "B" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + (n/1e3).toFixed(n >= 1e5 ? 0 : 1) + "k" : "$" + Math.round(n);
 const pct = (x, d = 1) => x == null ? "n/a" : (x * 100).toFixed(d) + "%";
 const nice = (v) => String(v).replace(/^(\d+)h$/, (m, h) => +h >= 48 ? Math.round(h / 24).toLocaleString("en-US") + " days" : m);
+const risk = (ltv) => ltv >= 0.6 ? "r-ok" : ltv >= 0.3 ? "r-mid" : "r-bad";
+const sev = (h) => h < 0.3 ? "#19fb9b" : h < 0.6 ? "#ffb547" : "#ff5c7a";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function ticks(root) {
+  root.querySelectorAll("[data-tick]").forEach(el => {
+    const to = Number(el.dataset.tick), f = el.dataset.f; if (!isFinite(to) || reduceMotion) return;
+    const show = (x) => f === "short" ? short(x) : f === "usd" ? fmt(x) : f === "pct0" ? Math.round(x) + "%" : x.toFixed(1) + "%";
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = show(to * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function glide() { const on = $("#seg button.on"), pill = $("#seg .pill"); if (!on || !pill) return; pill.style.left = on.offsetLeft + "px"; pill.style.width = on.offsetWidth + "px"; }
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const logos = {};
@@ -304,9 +357,10 @@ function setUrl() {
 /* position */
 document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b));
-  state.pos = Number(b.dataset.p); loadBoard(); if (state.mint) check(state.mint, { sim: state.sim });
+  glide(); state.pos = Number(b.dataset.p); loadBoard(); if (state.mint) check(state.mint, { sim: state.sim });
 });
-function setPos(p) { state.pos = p; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", Number(x.dataset.p) === p)); }
+function setPos(p) { state.pos = p; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", Number(x.dataset.p) === p)); glide(); }
+addEventListener("resize", glide); document.fonts?.ready.then(glide); setTimeout(glide, 0);
 
 /* quick chips */
 document.querySelectorAll("[data-mint]").forEach(b => b.onclick = () => { $("#q").value = b.dataset.sym; check(b.dataset.mint); });
@@ -381,9 +435,10 @@ function hero(d) {
   const v = d.verdict; if (v.status !== "PRICED" || d.simulated) return;
   const ratio = v.marketCapUsd ? v.marketCapUsd / Math.max(1, v.sellableUsd.at10pct) : null;
   $("#gap").innerHTML = `
-    <div class="box"><div class="k">${esc(d.token.symbol)} market cap</div><div class="v">${short(v.marketCapUsd)}</div><div class="s">What the price says it is worth</div></div>
+    <div class="box"><div class="k">${esc(d.token.symbol)} market cap</div><div class="v" data-tick="${v.marketCapUsd}" data-f="short">${short(v.marketCapUsd)}</div><div class="s">What the price says it is worth</div></div>
     <div class="vs">vs</div>
-    <div class="box real"><div class="k">Sellable at 10% slippage</div><div class="v">${short(v.sellableUsd.at10pct)}</div><div class="s">${ratio ? "About 1/" + Math.round(ratio).toLocaleString("en-US") + " of market cap, live right now" : ""}</div></div>`;
+    <div class="box real"><div class="k">Sellable at 10% slippage</div><div class="v" data-tick="${v.sellableUsd.at10pct}" data-f="short">${short(v.sellableUsd.at10pct)}</div><div class="s">${ratio ? "About 1/" + Math.round(ratio).toLocaleString("en-US") + " of market cap, live right now" : ""}</div></div>`;
+  ticks($("#gap"));
 }
 
 function render(d, preview) {
@@ -413,8 +468,8 @@ function render(d, preview) {
     <div class="vbody">
       <div>
         <div class="ltv">
-          <div><div class="k">Max LTV</div><div class="n ${ok ? "" : "red"}">${Math.round(v.maxLtv * 100)}%</div></div>
-          <div class="side"><div><span class="k">Haircut</span><b>${pct(v.haircut)}</b></div><div><span class="k">Realizable</span><b>${fmt(v.realizableUsd)}</b></div></div>
+          <div><div class="k">Max LTV</div><div class="n ${risk(v.maxLtv)}" data-tick="${Math.round(v.maxLtv * 100)}" data-f="pct0">${Math.round(v.maxLtv * 100)}%</div><div class="gauge"><i style="left:0%"></i></div></div>
+          <div class="side"><div><span class="k">Haircut</span><b data-tick="${v.haircut * 100}" data-f="pct1">${pct(v.haircut)}</b></div><div><span class="k">Realizable</span><b data-tick="${v.realizableUsd}" data-f="usd">${fmt(v.realizableUsd)}</b></div></div>
         </div>
         <div class="plain">${plain}</div>
         ${v.reasons.length ? `<div class="reasons"><b>Why it is unpriceable</b><ul>${v.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}
@@ -436,11 +491,13 @@ function render(d, preview) {
       </div>
     </div>
     <details><summary>All ${v.rules.length} rules</summary>
-      <div class="rules"><table>${v.rules.map(x => { const st = x.pass ? "PASS" : x.blocking ? "BLOCK" : "WARN"; return `<tr><td class="s ${st}">${st}</td><td>${esc(x.label)}</td><td>${esc(nice(x.value))}</td><td class="mono">${esc(x.threshold)}</td></tr>`; }).join("")}</table>
+      <div class="rules"><table>${v.rules.map((x, i) => { const st = x.pass ? "PASS" : x.blocking ? "BLOCK" : "WARN"; return `<tr style="animation-delay:${i * 70}ms"><td class="s ${st}">${st}</td><td>${esc(x.label)}</td><td>${esc(nice(x.value))}</td><td class="mono">${esc(x.threshold)}</td></tr>`; }).join("")}</table>
       <div class="mono" style="margin-top:10px">verdict sha256 ${esc(v.hash)}</div></div>
     </details>
     <div class="vfoot">${receipt}<span>${esc(d.attribution)}</span><span>${new Date(v.inputs.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${d.cached ? " · cached" : ""}</span></div>
   </div>`;
+  ticks($("#out"));
+  requestAnimationFrame(() => { const g = $("#out .gauge i"); if (g) g.style.left = `calc(${Math.round(v.maxLtv * 100)}% - 1px)`; });
   $("#share").onclick = async () => {
     setUrl(); const url = location.href;
     try { if (navigator.share) await navigator.share({ title: `TLine · ${d.token.symbol}`, text: `${d.token.symbol}: max LTV ${Math.round(v.maxLtv * 100)}%, haircut ${pct(v.haircut)} on a ${fmt(v.positionUsd)} position.`, url }); else { await navigator.clipboard.writeText(url); toast("Link copied"); } } catch {}
@@ -472,8 +529,8 @@ function paintBoard() {
     rows.map(x => { const ok = x.status === "PRICED"; return `<div class="lrow" data-m="${esc(x.mint)}" tabindex="0">
       <span class="rk">${x.rank}</span>
       <span class="tk">${avatar(x.symbol, x.imageUrl)}<span style="min-width:0"><b>${esc(x.symbol)}</b>${x.group === "trending" ? '<span class="tag">TRENDING</span>' : ""}<small>${esc(x.name || "")}</small></span></span>
-      <span class="hc"><span class="track"><i style="width:${Math.max(2, x.haircut * 100)}%"></i></span><span>${ok ? pct(x.haircut) : "100%"}</span></span>
-      <span class="lt ${ok ? "" : "BLOCK"}">${ok ? Math.round(x.maxLtv * 100) + "%" : "0%"}</span>
+      <span class="hc"><span class="track"><i style="width:${Math.max(2, x.haircut * 100)}%;--sev:${sev(x.haircut)}"></i></span><span>${ok ? pct(x.haircut) : "100%"}</span></span>
+      <span class="lt ${ok ? risk(x.maxLtv) : "BLOCK"}">${ok ? Math.round(x.maxLtv * 100) + "%" : "0%"}</span>
       <span class="mc"><b>${short(x.marketCapUsd)}</b>${short(x.sellable10Usd)}</span>
       <span class="ar">›</span>
       ${!ok && x.reason ? `<span class="why">${esc(x.reason)}</span>` : ""}
