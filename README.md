@@ -74,6 +74,7 @@ https://tline-nine.vercel.app (Vercel, CoinGecko Pro key, devnet receipts). Back
 | Jupiter cross-check | Live | quote only, no swap |
 | Solana receipt | Live on devnet | not mainnet |
 | Wallet bag check, share card PNG | Live | 8 largest positions scored |
+| Dark and light theme | Live | toggle in the header, remembered per browser, follows the system setting until chosen |
 | Failure drills | Simulated, labelled | real code path, one dependency forced to fail |
 | Lending protocol integration | Not built | roadmap |
 

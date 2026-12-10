@@ -8,6 +8,13 @@
 <meta property="og:title" content="TLine · Not market cap. What you could actually sell it for." />
 <meta property="og:description" content="Collateral haircut and max LTV for any Solana token, from real pool depth. Data provided by CoinGecko." />
 <meta name="theme-color" content="#06070d" />
+<script>
+/* Theme before first paint: saved choice, else the system preference, else dark. */
+(function () { var t = null; try { t = localStorage.getItem("tline-theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  if (t === "light") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#f6f7fb"); })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 <style>
@@ -250,6 +257,49 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; filter: none; } }
   img.tk, .lrow img { background: #1a1f30; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+
+  /* toggle */
+  .navr { display:flex; align-items:center; gap: 8px; }
+  .theme { display:inline-grid; place-items:center; width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--mute); cursor: pointer; padding: 0; }
+  .theme:hover { color: var(--ink); border-color: var(--line2); }
+  .theme svg { width: 15px; height: 15px; }
+  .theme .sun { display:none; } :root[data-theme="light"] .theme .sun { display:block; } :root[data-theme="light"] .theme .moon { display:none; }
+
+  /* light theme: same brand gradient and risk hues; text shades darkened for WCAG AA on light surfaces */
+  :root[data-theme="light"] {
+    --bg:#f6f7fb; --bg2:#eef0f6; --panel:#ffffff; --panel2:#f3f4f9; --line:#e3e6ef; --line2:#cfd4e2;
+    --ink:#0b0d17; --mute:#4a5168; --dim:#5c6480;
+    --teal:#06754a; --teal2:#06754a; --red:#b4153a; --amber:#8a5200;
+    --gradtext: linear-gradient(90deg, #9945ff 0%, #5a67f0 45%, #06754a 100%);
+    color-scheme: light;
+  }
+  :root[data-theme="light"] body { background: radial-gradient(900px 520px at 85% -8%, rgba(153,69,255,.10), transparent 60%), radial-gradient(700px 420px at 0% 10%, rgba(25,251,155,.10), transparent 60%), var(--bg); }
+  :root[data-theme="light"] .gridbg { background-image: linear-gradient(rgba(11,13,23,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(11,13,23,.05) 1px, transparent 1px); }
+  :root[data-theme="light"] .hero h1 em, :root[data-theme="light"] .gap .box.ratio .v, :root[data-theme="light"] .how .n { background-image: var(--gradtext); }
+  :root[data-theme="light"] .hero h1 em { background-size: 100% 100%; animation: none; }
+  :root[data-theme="light"] .eyebrow { background: rgba(255,255,255,.8); }
+  :root[data-theme="light"] .live::before { background: #19fb9b; box-shadow: 0 0 0 3px rgba(6,117,74,.18); }
+  :root[data-theme="light"] .gap .box, :root[data-theme="light"] .search, :root[data-theme="light"] .verdict, :root[data-theme="light"] .board, :root[data-theme="light"] .wform, :root[data-theme="light"] .stats div, :root[data-theme="light"] .bagsum div, :root[data-theme="light"] .how div, :root[data-theme="light"] .steps li { box-shadow: 0 1px 2px rgba(11,13,23,.04), 0 8px 24px -12px rgba(11,13,23,.10); }
+  :root[data-theme="light"] .gap .box.real { border-color: rgba(6,117,74,.3); background: linear-gradient(180deg, rgba(25,251,155,.12), var(--panel)); }
+  :root[data-theme="light"] .dd { background-color: #ffffff !important; box-shadow: 0 20px 50px rgba(11,13,23,.15); }
+  :root[data-theme="light"] .dd button:hover, :root[data-theme="light"] .dd button.hl { background: rgba(11,13,23,.05); }
+  :root[data-theme="light"] .av { background-color: #e9ecf3; background: #e9ecf3; box-shadow: 0 0 0 1px rgba(11,13,23,.12); }
+  :root[data-theme="light"] img.tk, :root[data-theme="light"] .lrow img { background: #e9ecf3; box-shadow: 0 0 0 1px rgba(11,13,23,.12); }
+  :root[data-theme="light"] .PRICED { background: rgba(25,251,155,.18); }
+  :root[data-theme="light"] .UNPRICEABLE { background: rgba(255,92,122,.14); }
+  :root[data-theme="light"] .gauge { background: linear-gradient(90deg, #ff5c7a, #ffb547 45%, #19fb9b); }
+  :root[data-theme="light"] .gauge i { box-shadow: 0 0 0 3px rgba(255,255,255,.9); }
+  :root[data-theme="light"] .reasons { color: #9f1239; background: rgba(255,92,122,.07); border-color: rgba(180,21,58,.25); }
+  :root[data-theme="light"] .sim { background: rgba(255,181,71,.14); border-color: rgba(138,82,0,.3); }
+  :root[data-theme="light"] .chip.warn { border-color: rgba(180,21,58,.3); background: rgba(255,92,122,.06); }
+  :root[data-theme="light"] .tag { border-color: rgba(138,82,0,.35); }
+  :root[data-theme="light"] .track.cap i { background: #9aa1b8; }
+  :root[data-theme="light"] .lrow:hover, :root[data-theme="light"] .brow[data-m]:hover { background: rgba(11,13,23,.03); }
+  :root[data-theme="light"] .lrow.hd:hover { background: var(--bg2); }
+  :root[data-theme="light"] .sk { background: linear-gradient(90deg, var(--panel2), #e3e7f0, var(--panel2)); background-size: 200% 100%; }
+  :root[data-theme="light"] .steps li::before { color: #6d28d9; background: rgba(153,69,255,.12); }
+  :root[data-theme="light"] footer .big { background: linear-gradient(180deg, #d5d9e6, transparent); -webkit-background-clip: text; background-clip: text; }
+  :root[data-theme="light"] .go { box-shadow: 0 8px 24px -12px rgba(153,69,255,.5); }
 </style>
 </head>
 <body>
@@ -258,7 +308,12 @@
   <nav>
     <div class="logo"><i></i>TLine</div>
     <div class="links"><a href="#wallet">Wallet</a><a href="#board">Leaderboard</a><a href="#how">How it works</a><a href="#verify">Verify</a><a href="https://github.com/Raga-vibe/tline" target="_blank" rel="noopener">GitHub</a></div>
-    <span class="live">Live on Solana</span>
+    <div class="navr"><span class="live">Live on Solana</span>
+      <button type="button" class="theme" id="theme" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg>
+      </button>
+    </div>
   </nav>
 
   <header class="hero">
@@ -665,6 +720,19 @@ $("#wconnect").addEventListener("click", async () => {
     toast("The wallet didn't share an address. Paste it instead.");
   } catch (e) { toast(/reject|cancel|denied/i.test(e?.message || "") ? "Wallet connection was cancelled." : "Wallet error: " + (e?.message || "could not connect")); }
 });
+
+/* theme toggle: explicit choice is saved; otherwise follow the system setting live */
+const themeBtn = $("#theme");
+function applyTheme(t, save) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "light" ? "#f6f7fb" : "#06070d");
+  const label = t === "light" ? "Switch to dark mode" : "Switch to light mode";
+  themeBtn.setAttribute("aria-label", label); themeBtn.title = label;
+  if (save) { try { localStorage.setItem("tline-theme", t); } catch {} }
+}
+applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark", false);
+themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light", true));
+matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", (e) => { let saved = null; try { saved = localStorage.getItem("tline-theme"); } catch {} if (saved !== "light" && saved !== "dark") applyTheme(e.matches ? "light" : "dark", false); });
 
 /* boot: shared link → that verdict; otherwise a JUP preview (no receipt written) */
 const u = new URL(location.href);
