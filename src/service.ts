@@ -32,7 +32,7 @@ export function makeService(deps: Deps = {}) {
   const quote = deps.quote ?? exitQuote;
   const receipt = deps.receipt === undefined ? writeReceipt : deps.receipt;
   const now = deps.now ?? (() => new Date());
-  const evidencePath = deps.evidencePath === undefined ? "data/evidence.jsonl" : deps.evidencePath;
+  const evidencePath = deps.evidencePath === undefined ? (process.env.EVIDENCE_PATH ?? (process.env.VERCEL ? "/tmp/tline/evidence.jsonl" : "data/evidence.jsonl")) : deps.evidencePath;
 
   const cache = new Map<string, { at: number; value: Assessment }>();
   const inflight = new Map<string, Promise<Assessment>>();
