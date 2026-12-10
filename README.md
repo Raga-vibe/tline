@@ -1,0 +1,76 @@
+# TLine
+
+**Not market cap. What you could actually sell it for.**
+
+TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail token is really worth as collateral, based on the liquidity the pools can absorb today. Each verdict is a deterministic haircut and max LTV, cross-checked against a live Jupiter exit quote and hashed onto Solana as a receipt.
+
+![CI](https://github.com/Raga-vibe/tline/actions/workflows/ci.yml/badge.svg)
+
+> Built for **Long Tail**, the CoinGecko API x Superteam Solana hackathon (Analytics track), Dec 2026. Data by CoinGecko API.
+
+## The problem
+When a protocol accepts a token as collateral, it usually values it at market cap or spot price. For long-tail tokens that number is fiction: a $600M market cap can sit on $3M of pool liquidity. When a liquidation happens, the lender sells into thin pools and eats the gap as bad debt.
+
+## The solution
+Paste a mint and a position size. TLine:
+1. Pulls every pool, its reserves, 24h trades, 30 days of daily prices and the top holders from the **CoinGecko onchain API**.
+2. Runs deterministic rules (liquidity floor, pool age, cross-pool price agreement, activity, history, holder concentration).
+3. Estimates exit slippage from pool depth, then asks **Jupiter** for a real quote to sell that position into USDC, and uses whichever is worse.
+4. Returns **PRICED** with a haircut = slippage + 2σ daily volatility buffer + concentration penalty, or **UNPRICEABLE** (100% haircut) with the reasons.
+5. Writes the verdict hash to **Solana** (Memo program, devnet) so anyone can prove what TLine said and when.
+
+**Failure rule:** missing, stale or contradictory data never produces a better number. It produces UNPRICEABLE.
+
+## Verify in 2 minutes
+1. Open the live demo (link below) and click **JUP**. Note the market cap vs the bar for what is actually sellable at 10% slippage.
+2. Switch to a **$1M position**. The haircut rises: TLine sizes the exit, not the token.
+3. Click **Jupiter down** (a labelled failure drill). Verdict flips to UNPRICEABLE, 100% haircut.
+4. Click the receipt link and match the verdict sha256 to the memo on Solana Explorer.
+
+## Live vs simulated
+| Feature | State | Evidence / limitation |
+|---|---|---|
+| CoinGecko onchain data (token, pools, OHLCV, top holders) | Live | `src/integrations/coingecko.ts` |
+| Deterministic haircut engine | Live | `src/core/haircut.ts`, unit tests |
+| Jupiter exit quote cross-check | Live | quote only, no swap is sent |
+| Solana receipt (Memo) | Live on devnet | not mainnet |
+| Failure drills in the UI | Simulated (labelled) | one dependency forced to fail, real code path |
+| Lending integration (reading TLine onchain) | Not built | roadmap |
+
+## How it works
+```
+mint + position ─► CoinGecko onchain API ─► snapshot ─► rules engine ─► verdict ─► sha256 ─► Solana memo
+                                 Jupiter quote ───────────┘ (worse of model and live slippage)
+```
+- `src/core`: pure, deterministic engine and shared types
+- `src/integrations`: CoinGecko, Jupiter, Solana receipt
+- `src/service.ts`: validation, de-duplication, 60s cache, evidence log
+- `web/index.html`: no-build UI
+
+## Quick start
+```bash
+npm install
+cp .env.example .env        # add COINGECKO_API_KEY (works without it on the public API, rate limited)
+npm run receipt:keygen      # optional: devnet keypair for receipts, fund it at faucet.solana.com
+npm start                   # http://localhost:8787
+npm run check -- JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN 100000   # happy path, exit 0
+npm run check -- So1aNaTokenThatDoesNotExist11111111111111111         # failure path, exit 2
+npm test
+```
+API: `GET /api/haircut/:mint?position=100000` · `GET /api/rules`
+
+## Tests
+Unit tests cover the math, the happy path, every blocking rule (thin liquidity, young pool, price disagreement, no trades, short history, stale data, CoinGecko failure, Jupiter failure), conservative adjustments, de-duplication and receipt idempotency.
+
+## Limitations
+- Slippage model is constant-product; concentrated-liquidity pools are deeper near spot, so the model is conservative. The live Jupiter quote is the check.
+- Volatility buffer uses 30 daily closes from the deepest pool.
+- Holder data is CoinGecko Beta and can include pool or exchange wallets.
+- Receipts are on devnet.
+
+## Roadmap
+- Anchor program storing the latest haircut per mint for other programs to read
+- Watchlist with alerts when a collateral token's haircut crosses a threshold
+
+---
+Data by [CoinGecko API](https://www.coingecko.com/en/api). MIT licensed.

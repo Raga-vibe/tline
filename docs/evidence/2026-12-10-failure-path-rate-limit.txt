@@ -1,0 +1,21 @@
+
+Jupiter (JUP)  position $100,000
+Status: UNPRICEABLE   Haircut: 100.0%   Max LTV: 0%
+Realizable: $0   Market cap: $674,207,099
+Sellable at 2/5/10% slippage: $31,359 / $80,873 / $170,732
+  BLOCK  Market data loaded: ohlcv: CoinGecko 429 on /pools/C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg/ohlcv/day  (no errors)
+  PASS  Data freshness: 0s old  (<= 300s)
+  PASS  Total pool liquidity: $3,073,178  (>= $25,000)
+  PASS  Deepest pool age: 23909h  (>= 72h)
+  PASS  Price spread across pools: 3.1%  (<= 5.0%)
+  PASS  Trades in last 24h: 46314  (>= 10)
+  BLOCK  Daily price history: 0 days  (>= 7 days)
+  BLOCK  Independent exit quote (Jupiter): unavailable  (route found)
+  PASS  Model vs live quote: n/a  (live <= 2x model)
+  WARN  Top-10 holder share: unknown (penalised)  (<= 50.0% for no penalty)
+Reasons: Market data loaded: ohlcv: CoinGecko 429 on /pools/C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg/ohlcv/day (needs no errors) | Daily price history: 0 days (needs >= 7 days) | Independent exit quote (Jupiter): unavailable (needs route found)
+Hash: 85f97e17652088ecfde87c89a4f68a0946424485ac047836eaa4aae0fc8e85c8
+Receipt: https://explorer.solana.com/tx/2ztBZ18UU6sspNMwEA8pVpLZvwm5hnW8qM8KTABvnakDmwfn9PT7je41dB6RN96QJrG3a8EXqARGRzYfQ3926k69?cluster=devnet
+Source: geckoterminal-public. Data by CoinGecko API
+
+exit=2

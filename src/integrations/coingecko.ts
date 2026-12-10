@@ -1,0 +1,132 @@
+import type { PoolSnapshot, TokenSnapshot } from "../core/types.js";
+
+/**
+ * CoinGecko onchain data for one Solana token.
+ * With COINGECKO_API_KEY: Pro API (Analyst plan) incl. top holders.
+ * Without: GeckoTerminal public API (same payload shape, no holders, low rate limit). Dev only.
+ */
+const PRO = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana";
+const PUBLIC = "https://api.geckoterminal.com/api/v2/networks/solana";
+const TIMEOUT_MS = Number(process.env.CG_TIMEOUT_MS ?? 8000);
+
+type Fetch = typeof fetch;
+
+export interface CoinGeckoOptions {
+  apiKey?: string;
+  fetchImpl?: Fetch;
+  now?: () => Date;
+}
+
+const num = (x: unknown) => {
+  const n = typeof x === "string" ? Number(x) : typeof x === "number" ? x : NaN;
+  return Number.isFinite(n) ? n : NaN;
+};
+
+export class CoinGecko {
+  readonly base: string;
+  readonly source: TokenSnapshot["source"];
+  private headers: Record<string, string>;
+  private f: Fetch;
+  private now: () => Date;
+  calls = 0;
+
+  constructor(opts: CoinGeckoOptions = {}) {
+    const key = opts.apiKey ?? process.env.COINGECKO_API_KEY;
+    this.base = key ? PRO : PUBLIC;
+    this.source = key ? "coingecko-pro" : "geckoterminal-public";
+    this.headers = { accept: "application/json", ...(key ? { "x-cg-pro-api-key": key } : {}) };
+    this.f = opts.fetchImpl ?? fetch;
+    this.now = opts.now ?? (() => new Date());
+  }
+
+  private async get(path: string): Promise<any> {
+    this.calls++;
+    const res = await this.f(`${this.base}${path}`, {
+      headers: this.headers,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`CoinGecko ${res.status} on ${path.split("?")[0]}`);
+    return res.json();
+  }
+
+  async snapshot(mint: string): Promise<TokenSnapshot> {
+    const errors: string[] = [];
+    const fetchedAt = this.now().toISOString();
+
+    const [tokenR, poolsR] = await Promise.allSettled([
+      this.get(`/tokens/${mint}`),
+      this.get(`/tokens/${mint}/pools?page=1`),
+    ]);
+
+    const t = tokenR.status === "fulfilled" ? tokenR.value?.data?.attributes : null;
+    if (!t) errors.push(tokenR.status === "rejected" ? String(tokenR.reason?.message ?? tokenR.reason) : "token not found");
+
+    const pools: PoolSnapshot[] = [];
+    if (poolsR.status === "fulfilled") {
+      for (const p of poolsR.value?.data ?? []) {
+        const a = p.attributes ?? {};
+        // Only pools where our token is the base token give a direct sell price.
+        const baseId: string = p.relationships?.base_token?.data?.id ?? "";
+        const isBase = baseId.endsWith(mint);
+        const tx = a.transactions?.h24 ?? {};
+        pools.push({
+          address: a.address,
+          dex: p.relationships?.dex?.data?.id ?? "unknown",
+          name: a.name ?? "",
+          reserveUsd: num(a.reserve_in_usd),
+          priceUsd: isBase ? num(a.base_token_price_usd) : num(a.quote_token_price_usd),
+          volume24hUsd: num(a.volume_usd?.h24),
+          txns24h: (Number(tx.buys) || 0) + (Number(tx.sells) || 0),
+          createdAt: a.pool_created_at ?? null,
+        });
+      }
+    } else {
+      errors.push(String(poolsR.reason?.message ?? poolsR.reason));
+    }
+
+    // Daily closes from the deepest pool (30 days).
+    let dailyCloses: number[] = [];
+    const deepest = [...pools].filter((p) => p.reserveUsd > 0).sort((a, b) => b.reserveUsd - a.reserveUsd)[0];
+    if (deepest) {
+      try {
+        const o = await this.get(`/pools/${deepest.address}/ohlcv/day?limit=30&currency=usd&token=${mint}`);
+        const list: number[][] = o?.data?.attributes?.ohlcv_list ?? [];
+        dailyCloses = list
+          .slice()
+          .sort((a, b) => a[0] - b[0])
+          .map((c) => num(c[4]))
+          .filter((x) => x > 0);
+      } catch (e: any) {
+        errors.push(`ohlcv: ${e.message ?? e}`);
+      }
+    }
+
+    // Holder concentration (Pro only; Beta at CoinGecko). Unknown is penalised, never ignored.
+    let top10: number | null = null;
+    if (this.source === "coingecko-pro") {
+      try {
+        const h = await this.get(`/tokens/${mint}/top_holders?holders=10`);
+        const hs: any[] = h?.data?.attributes?.holders ?? [];
+        if (hs.length) top10 = hs.slice(0, 10).reduce((s, x) => s + (num(x.percentage) || 0), 0) / 100;
+      } catch {
+        top10 = null; // non-blocking; engine applies the "unknown" penalty
+      }
+    }
+
+    return {
+      mint,
+      symbol: t?.symbol ?? "?",
+      name: t?.name ?? "Unknown",
+      decimals: Number.isFinite(num(t?.decimals)) ? num(t?.decimals) : 0,
+      priceUsd: num(t?.price_usd),
+      marketCapUsd: Number.isFinite(num(t?.market_cap_usd)) ? num(t?.market_cap_usd) : null,
+      fdvUsd: Number.isFinite(num(t?.fdv_usd)) ? num(t?.fdv_usd) : null,
+      pools,
+      dailyCloses,
+      top10HolderPct: top10,
+      fetchedAt,
+      source: this.source,
+      sourceErrors: errors,
+    };
+  }
+}

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TLine · Real exit value for Solana tokens</title>
+<meta name="description" content="Not market cap. What you could actually sell it for. A collateral haircut for long-tail Solana tokens. Data by CoinGecko API." />
+<style>
+  :root { --bg:#0b0f10; --panel:#121819; --line:#1f2a2b; --ink:#e8f1ef; --mute:#8aa09c; --teal:#2dd4bf; --red:#f87171; --amber:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+  header h1 { font-size: 34px; margin: 0; letter-spacing: -0.02em; }
+  header h1 span { color: var(--teal); }
+  header p { color: var(--mute); margin: 6px 0 0; font-size: 17px; }
+  form { display:grid; grid-template-columns: 1fr 180px auto; gap:10px; margin: 28px 0 10px; }
+  input, select, button { font: inherit; border-radius: 10px; border:1px solid var(--line); background: var(--panel); color: var(--ink); padding: 12px 14px; }
+  input:focus { outline: 2px solid var(--teal); border-color: transparent; }
+  button { background: var(--teal); color:#062320; border: 0; font-weight: 700; cursor: pointer; }
+  button[disabled] { opacity: .5; cursor: wait; }
+  .presets, .drills { display:flex; flex-wrap:wrap; gap:8px; margin: 6px 0; font-size: 13px; color: var(--mute); align-items:center; }
+  .chip { border:1px solid var(--line); border-radius:999px; padding:4px 10px; cursor:pointer; background:transparent; color:var(--ink); font-weight:500; }
+  .chip.warn { border-color:#4a2b2b; color: var(--red); }
+  .card { background: var(--panel); border:1px solid var(--line); border-radius: 16px; padding: 22px; margin-top: 22px; }
+  .verdict { display:flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .badge { font-weight: 800; font-size: 13px; letter-spacing: .08em; padding: 6px 12px; border-radius: 8px; }
+  .PRICED { background: rgba(45,212,191,.12); color: var(--teal); }
+  .UNPRICEABLE { background: rgba(248,113,113,.12); color: var(--red); }
+  .big { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; }
+  .label { color: var(--mute); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 18px; }
+  .stat { border-top: 1px solid var(--line); padding-top: 10px; }
+  .stat b { display:block; font-size: 20px; }
+  .bars { margin-top: 20px; }
+  .bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 6px 0 14px; }
+  .bar i { display:block; height:100%; background: var(--teal); min-width: 2px; }
+  .bar.cap i { background: #3b4b4a; }
+  table { width:100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  td.s { width: 70px; font-weight: 700; font-size: 12px; }
+  .PASS { color: var(--teal); } .BLOCK { color: var(--red); } .WARN { color: var(--amber); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--mute); word-break: break-all; }
+  .reasons { color: var(--red); margin-top: 10px; }
+  .sim { background: rgba(251,191,36,.1); color: var(--amber); border-radius: 8px; padding: 8px 12px; margin-top: 12px; font-size: 13px; }
+  .err { color: var(--red); margin-top: 16px; }
+  footer { margin-top: 40px; color: var(--mute); font-size: 13px; }
+  footer a, .card a { color: var(--teal); }
+  .attr { margin-top: 16px; font-size: 12px; color: var(--mute); }
+  @media (max-width: 640px) { form { grid-template-columns: 1fr; } .big { font-size: 36px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>T<span>Line</span></h1>
+    <p>Not market cap. What you could actually sell it for.</p>
+  </header>
+
+  <form id="f">
+    <input id="mint" placeholder="Solana token mint address" autocomplete="off" spellcheck="false" required />
+    <select id="pos">
+      <option value="10000">$10k position</option>
+      <option value="100000" selected>$100k position</option>
+      <option value="1000000">$1M position</option>
+    </select>
+    <button id="go" type="submit">Check exit value</button>
+  </form>
+  <div class="presets">Try:
+    <button class="chip" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+    <button class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+    <button class="chip" data-mint="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">WIF</button>
+  </div>
+  <div class="drills">Failure drills (labelled, simulated):
+    <button class="chip warn" data-sim="outage">CoinGecko outage</button>
+    <button class="chip warn" data-sim="jupiter_down">Jupiter down</button>
+  </div>
+
+  <div id="out"></div>
+
+  <footer>
+    TLine prices collateral the way a liquidator would: by what the pools can absorb today. Rules are deterministic; missing or conflicting data returns <b>UNPRICEABLE</b>, never a better number.
+    Each verdict is hashed and written to Solana devnet as a receipt.
+    <div class="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Exit quotes by Jupiter</div>
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => n == null ? "n/a" : "$" + Math.round(n).toLocaleString("en-US");
+const pct = (x) => x == null ? "n/a" : (x * 100).toFixed(1) + "%";
+let sim = null;
+const esc = (x) => String(x ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+document.querySelectorAll("[data-mint]").forEach(b => b.onclick = (e) => { e.preventDefault(); sim = null; $("#mint").value = b.dataset.mint; run(); });
+document.querySelectorAll("[data-sim]").forEach(b => b.onclick = (e) => { e.preventDefault(); sim = b.dataset.sim; if (!$("#mint").value) $("#mint").value = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"; run(); });
+$("#f").onsubmit = (e) => { e.preventDefault(); sim = null; run(); };
+
+async function run() {
+  const mint = $("#mint").value.trim(), pos = $("#pos").value;
+  $("#go").disabled = true; $("#out").innerHTML = '<div class="card">Reading pools, trades and holders…</div>';
+  try {
+    const q = new URLSearchParams({ position: pos }); if (sim) q.set("simulate", sim);
+    const r = await fetch(`/api/haircut/${encodeURIComponent(mint)}?${q}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Request failed");
+    render(d);
+  } catch (e) { $("#out").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  finally { $("#go").disabled = false; }
+}
+
+function render(d) {
+  const v = d.verdict;
+  const cap = v.marketCapUsd || 0, sell = v.sellableUsd.at10pct;
+  const w = cap ? Math.max(0.3, Math.min(100, sell / cap * 100)) : 0;
+  const rc = d.receipt;
+  const receipt = rc?.explorer ? `<a href="${rc.explorer}" target="_blank" rel="noopener">View receipt on Solana ${rc.cluster}</a>`
+    : `<span class="mono">Receipt ${rc ? rc.status : "not written"}${rc?.error ? ": " + esc(rc.error) : ""}</span>`;
+  $("#out").innerHTML = `
+  <div class="card">
+    ${d.simulated ? `<div class="sim">Simulated failure drill: ${d.simulated}. Real code path, one dependency forced to fail.</div>` : ""}
+    <div class="verdict" style="margin-top:${d.simulated ? 14 : 0}px">
+      <div><div class="label">${esc(d.token.name)} (${esc(d.token.symbol)}) · ${fmt(v.positionUsd)} position</div>
+        <span class="badge ${v.status}">${v.status}</span></div>
+      <div><div class="label">Haircut</div><div class="big">${pct(v.haircut)}</div></div>
+      <div><div class="label">Max LTV</div><div class="big">${Math.round(v.maxLtv * 100)}%</div></div>
+      <div><div class="label">Realizable</div><div class="big">${fmt(v.realizableUsd)}</div></div>
+    </div>
+    ${v.reasons.length ? `<div class="reasons">${v.reasons.map(esc).join("<br>")}</div>` : ""}
+    <div class="bars">
+      <div class="label">Market cap · ${fmt(cap)}</div><div class="bar cap"><i style="width:100%"></i></div>
+      <div class="label">Actually sellable at 10% slippage · ${fmt(sell)} ${v.paperToReal != null ? "(" + (v.paperToReal * 100).toFixed(3) + "% of market cap)" : ""}</div>
+      <div class="bar"><i style="width:${w}%"></i></div>
+    </div>
+    <div class="grid">
+      <div class="stat"><span class="label">Sellable at 2%</span><b>${fmt(v.sellableUsd.at2pct)}</b></div>
+      <div class="stat"><span class="label">Sellable at 5%</span><b>${fmt(v.sellableUsd.at5pct)}</b></div>
+      <div class="stat"><span class="label">Slippage · model / live</span><b>${pct(v.modelImpact)} / ${pct(v.jupiterImpact)}</b></div>
+      <div class="stat"><span class="label">Haircut parts</span><b>${pct(v.components.slippage)} + ${pct(v.components.volatilityBuffer)} + ${pct(v.components.concentration)}</b></div>
+    </div>
+    <table>${v.rules.map(x => `<tr><td class="s ${x.pass ? "PASS" : x.blocking ? "BLOCK" : "WARN"}">${x.pass ? "PASS" : x.blocking ? "BLOCK" : "WARN"}</td><td>${esc(x.label)}</td><td>${esc(x.value)}</td><td class="mono">${x.threshold}</td></tr>`).join("")}</table>
+    <div style="margin-top:14px">${receipt}</div>
+    <div class="mono" style="margin-top:6px">verdict sha256 ${v.hash}</div>
+    <div class="attr">${d.attribution} · source: ${v.inputs.source} · ${v.inputs.poolCount} pools · fetched ${v.inputs.fetchedAt}${d.cached ? " · cached" : ""}</div>
+  </div>`;
+}
+</script>
+</body>
+</html>

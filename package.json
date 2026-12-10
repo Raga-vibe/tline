@@ -1,0 +1,29 @@
+{
+  "name": "tline",
+  "version": "0.1.0",
+  "description": "What a Solana token is really worth as collateral. Real exit liquidity, not market cap. Data by CoinGecko API.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "tsx scripts/check.ts",
+    "receipt:keygen": "tsx scripts/keygen.ts"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^3.2.1",
+    "bs58": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
