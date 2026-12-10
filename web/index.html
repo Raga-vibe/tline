@@ -382,7 +382,7 @@ function avatar(sym, url, lg) {
   return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'${cls}',textContent:'${esc((sym||'?')[0])}'}))">`
            : `<span class="${cls}">${esc((sym || "?")[0])}</span>`;
 }
-function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), t.length > 40 ? 4500 : 2000); }
 const XLOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 function xShare(text, link) {
   const href = "https://x.com/intent/post?" + new URLSearchParams({ text, url: link });
@@ -632,11 +632,35 @@ function paintBag(b) {
 }
 $("#wf").addEventListener("submit", (e) => { e.preventDefault(); checkBag($("#wq").value); });
 $("#wsample").addEventListener("click", () => checkBag(SAMPLE_WALLET));
+/* wallets: Wallet Standard (Phantom, Solflare, Backpack, Jupiter...) first, then legacy window globals */
+const stdWallets = [];
+const reg = (...ws) => { for (const w of ws) if (w?.features?.["standard:connect"] && (w.chains || []).some(c => c.startsWith("solana:")) && !stdWallets.includes(w)) stdWallets.push(w); return () => {}; };
+const stdApi = { register: reg };
+window.addEventListener("wallet-standard:register-wallet", (e) => { try { e.detail(stdApi); } catch {} });
+try { window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: stdApi })); } catch {}
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+async function connectWallet() {
+  const std = stdWallets.find(w => /phantom/i.test(w.name)) || stdWallets[0];
+  if (std) {
+    const r = await std.features["standard:connect"].connect();
+    const acc = (r?.accounts || std.accounts || [])[0];
+    if (acc?.address) return acc.address;
+  }
+  const w = window.phantom?.solana || window.solflare || window.backpack?.solana || window.backpack || window.solana;
+  if (w?.connect) { const res = await w.connect(); return (res?.publicKey || w.publicKey)?.toString() || null; }
+  return undefined;
+}
 $("#wconnect").addEventListener("click", async () => {
-  const w = window.phantom?.solana || window.solflare || window.backpack || window.solana;
-  if (!w?.connect) { toast("No Solana wallet found in this browser. Paste an address instead."); return; }
-  try { const res = await w.connect({ onlyIfTrusted: false }); const pk = (res?.publicKey || w.publicKey)?.toString(); if (pk) checkBag(pk); }
-  catch { toast("Wallet connection was cancelled."); }
+  try {
+    const pk = await connectWallet();
+    if (pk) return checkBag(pk);
+    if (pk === undefined) {
+      if (isMobile) { location.href = "https://phantom.app/ul/browse/" + encodeURIComponent(location.href) + "?ref=" + encodeURIComponent(location.origin); return; }
+      toast("No Solana wallet extension found. Install Phantom or Solflare, or paste an address.");
+      return;
+    }
+    toast("The wallet didn't share an address. Paste it instead.");
+  } catch (e) { toast(/reject|cancel|denied/i.test(e?.message || "") ? "Wallet connection was cancelled." : "Wallet error: " + (e?.message || "could not connect")); }
 });
 
 /* boot: shared link → that verdict; otherwise a JUP preview (no receipt written) */
