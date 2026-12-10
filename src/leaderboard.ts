@@ -81,8 +81,10 @@ async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Prom
 
 export function makeLeaderboard(assess: Assess, trending: Trending, opts: { ttlMs?: number; trendingCount?: number; concurrency?: number } = {}) {
   const ttl = opts.ttlMs ?? 10 * 60_000;
-  let cached: { at: number; board: Board } | null = null;
-  let running: Promise<Board> | null = null;
+  // One cache slot and one in-flight build per position size, so a $10k request never
+  // receives a board that is still being built for $100k.
+  const cached = new Map<number, { at: number; board: Board }>();
+  const running = new Map<number, Promise<Board>>();
 
   async function build(positionUsd: number): Promise<Board> {
     let fresh: string[] = [];
@@ -125,12 +127,15 @@ export function makeLeaderboard(assess: Assess, trending: Trending, opts: { ttlM
   }
 
   return async function leaderboard(positionUsd = 100_000): Promise<Board & { cached: boolean }> {
-    if (cached && Date.now() - cached.at < ttl && cached.board.positionUsd === positionUsd) return { ...cached.board, cached: true };
-    if (!running) {
-      running = build(positionUsd)
-        .then((b) => ((cached = { at: Date.now(), board: b }), b))
-        .finally(() => (running = null));
+    const hit = cached.get(positionUsd);
+    if (hit && Date.now() - hit.at < ttl) return { ...hit.board, cached: true };
+    let p = running.get(positionUsd);
+    if (!p) {
+      p = build(positionUsd)
+        .then((b) => (cached.set(positionUsd, { at: Date.now(), board: b }), b))
+        .finally(() => running.delete(positionUsd));
+      running.set(positionUsd, p);
     }
-    return { ...(await running), cached: false };
+    return { ...(await p), cached: false };
   };
 }

@@ -59,3 +59,19 @@ describe("search parsing", () => {
     expect(r[1].symbol).toBe("FAKE");
   });
 });
+
+describe("leaderboard per position", () => {
+  it("never answers one position size with a board built for another (concurrent requests)", async () => {
+    const lb = makeLeaderboard(async (m, p) => {
+      await new Promise((r) => setTimeout(r, 5));
+      return fake({ [m]: p / 1e7 })(m);
+    }, async () => []);
+    const [a, b] = await Promise.all([lb(100000), lb(1000000)]);
+    expect(a.positionUsd).toBe(100000);
+    expect(b.positionUsd).toBe(1000000);
+    expect(a.rows[0].haircut).toBeCloseTo(0.01);
+    expect(b.rows[0].haircut).toBeCloseTo(0.1);
+    expect((await lb(100000)).cached).toBe(true);
+    expect((await lb(1000000)).cached).toBe(true);
+  });
+});

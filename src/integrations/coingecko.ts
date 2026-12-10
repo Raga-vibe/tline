@@ -84,34 +84,35 @@ export class CoinGecko {
       errors.push(String(poolsR.reason?.message ?? poolsR.reason));
     }
 
-    // Daily closes from the deepest pool (30 days).
-    let dailyCloses: number[] = [];
+    // Daily closes from the deepest pool (30 days) and holder concentration are independent: fetch in parallel.
     const deepest = [...pools].filter((p) => p.reserveUsd > 0).sort((a, b) => b.reserveUsd - a.reserveUsd)[0];
-    if (deepest) {
+    const history = async (): Promise<number[]> => {
+      if (!deepest) return [];
       try {
         const o = await this.get(`/pools/${deepest.address}/ohlcv/day?limit=30&currency=usd&token=${mint}`);
         const list: number[][] = o?.data?.attributes?.ohlcv_list ?? [];
-        dailyCloses = list
+        return list
           .slice()
           .sort((a, b) => a[0] - b[0])
           .map((c) => num(c[4]))
           .filter((x) => x > 0);
       } catch (e: any) {
         errors.push(`ohlcv: ${e.message ?? e}`);
+        return [];
       }
-    }
-
+    };
     // Holder concentration (Pro only; Beta at CoinGecko). Unknown is penalised, never ignored.
-    let top10: number | null = null;
-    if (this.source === "coingecko-pro") {
+    const holders = async (): Promise<number | null> => {
+      if (this.source !== "coingecko-pro") return null;
       try {
         const h = await this.get(`/tokens/${mint}/top_holders?holders=10`);
         const hs: any[] = h?.data?.attributes?.holders ?? [];
-        if (hs.length) top10 = hs.slice(0, 10).reduce((s, x) => s + (num(x.percentage) || 0), 0) / 100;
+        return hs.length ? hs.slice(0, 10).reduce((s, x) => s + (num(x.percentage) || 0), 0) / 100 : null;
       } catch {
-        top10 = null; // non-blocking; engine applies the "unknown" penalty
+        return null; // non-blocking; engine applies the "unknown" penalty
       }
-    }
+    };
+    const [dailyCloses, top10] = await Promise.all([history(), holders()]);
 
     return {
       mint,

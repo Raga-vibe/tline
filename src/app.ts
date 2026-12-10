@@ -39,9 +39,31 @@ const board = makeLeaderboard(makeService({ cg: realCg, receipt: null, evidenceP
 // Bag rows reuse the verdict engine without receipts (one receipt per user-requested single verdict).
 const bag = makeBag(preview, (o) => walletHoldings(o), (m) => realCg.prices(m));
 
-function send(res: any, code: number, body: unknown, type = "application/json") {
-  res.writeHead(code, { "content-type": type, "access-control-allow-origin": "*", "cache-control": "no-store" });
+const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "x-frame-options": "DENY",
+};
+// Inline script and styles are part of the no-build page; this policy blocks framing, plugins and base-tag hijacks.
+const HTML_CSP = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'";
+
+function send(res: any, code: number, body: unknown, type = "application/json", cache = "no-store") {
+  const headers: Record<string, string> = { "content-type": type, "access-control-allow-origin": "*", "cache-control": code === 200 ? cache : "no-store", ...SECURITY_HEADERS };
+  if (type.startsWith("text/html")) headers["content-security-policy"] = HTML_CSP;
+  res.writeHead(code, headers);
   res.end(typeof body === "string" ? body : JSON.stringify(body, null, 2));
+}
+
+// Public, read-only answers that are identical for every visitor can sit in Vercel's CDN briefly.
+const CDN_SHORT = "public, max-age=0, s-maxage=60, stale-while-revalidate=300";
+
+/** Decode one path segment; a malformed escape is the caller's input error, not an upstream failure. */
+function segment(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    throw new InputError("Malformed address in the URL.");
+  }
 }
 
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
@@ -76,39 +98,42 @@ async function readIndex() {
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse) {
-  const url = new URL(req.url ?? "/", "http://x");
-  // Vercel rewrite passes the original path as __p.
-  const p = url.searchParams.get("__p");
-  if (p !== null) {
-    url.pathname = p.startsWith("/") ? p : `/${p}`;
-    url.searchParams.delete("__p");
-  }
   try {
+    const url = new URL(req.url ?? "/", "http://x");
+    // Vercel rewrite passes the original path as __p.
+    const p = url.searchParams.get("__p");
+    if (p !== null) {
+      url.pathname = p.startsWith("/") ? p : `/${p}`;
+      url.searchParams.delete("__p");
+    }
     if (url.pathname === "/api/health") return send(res, 200, { ok: true });
-    if (url.pathname === "/api/rules") return send(res, 200, RULES);
+    if (url.pathname === "/api/rules") return send(res, 200, RULES, "application/json", CDN_SHORT);
     if (url.pathname === "/api/leaderboard") {
       const position = Number(url.searchParams.get("position") ?? 100000);
       if (![10000, 100000, 1000000].includes(position)) return send(res, 400, { error: "position must be 10000, 100000 or 1000000" });
-      return send(res, 200, await board(position));
+      return send(res, 200, await board(position), "application/json", CDN_SHORT);
     }
     if (url.pathname === "/api/search") {
       const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
       if (q.length < 2 || q.length > 40) return send(res, 400, { error: "q must be 2 to 40 characters" });
       const hit = searchCache.get(q);
-      if (hit && Date.now() - hit.at < 5 * 60_000) return send(res, 200, hit.hits);
+      if (hit && Date.now() - hit.at < 5 * 60_000) return send(res, 200, hit.hits, "application/json", CDN_SHORT);
       const hits = { query: q, results: await realCg.search(q), attribution: "Data provided by CoinGecko" };
       if (searchCache.size > 500) searchCache.clear();
       searchCache.set(q, { at: Date.now(), hits });
-      return send(res, 200, hits);
+      return send(res, 200, hits, "application/json", CDN_SHORT);
     }
     const w = url.pathname.match(/^\/api\/bag\/([^/]+)$/);
-    if (w) return send(res, 200, await bag(decodeURIComponent(w[1])));
+    if (w) return send(res, 200, await bag(segment(w[1])));
     const m = url.pathname.match(/^\/api\/haircut\/([^/]+)$/);
     if (m) {
       const position = Number(url.searchParams.get("position") ?? 100000);
-      const sim = url.searchParams.get("simulate") as keyof typeof drills | null;
-      const fn = sim && drills[sim] ? drills[sim] : url.searchParams.get("preview") === "1" ? preview : assess;
-      return send(res, 200, { ...(await fn(decodeURIComponent(m[1]), position)), simulated: sim && drills[sim] ? sim : null });
+      const sim = url.searchParams.get("simulate");
+      // Own keys only: "constructor" or "toString" must not reach Object.prototype.
+      if (sim !== null && !Object.hasOwn(drills, sim)) return send(res, 400, { error: "simulate must be outage or jupiter_down" });
+      const drill = sim !== null ? drills[sim as keyof typeof drills] : null;
+      const fn = drill ?? (url.searchParams.get("preview") === "1" ? preview : assess);
+      return send(res, 200, { ...(await fn(segment(m[1]), position)), simulated: drill ? sim : null });
     }
     if (url.pathname === "/api/card") {
       const wallet = url.searchParams.get("wallet");
@@ -116,7 +141,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
         ? bagSvg(await bag(wallet))
         : verdictSvg(await preview(url.searchParams.get("mint") ?? JUP, Number(url.searchParams.get("position") ?? 100000)));
       const png = await renderPng(svg, root);
-      res.writeHead(200, { "content-type": "image/png", "cache-control": "public, max-age=600, s-maxage=600", "access-control-allow-origin": "*" });
+      res.writeHead(200, { "content-type": "image/png", "cache-control": "public, max-age=600, s-maxage=600", "access-control-allow-origin": "*", ...SECURITY_HEADERS });
       return res.end(png);
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {
@@ -127,7 +152,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
     }
     return send(res, 404, { error: "not found" });
   } catch (e: any) {
-    if (e instanceof InputError) return send(res, 400, { error: e.message });
+    if (e instanceof InputError || e instanceof URIError) return send(res, 400, { error: e instanceof InputError ? e.message : "Malformed URL." });
     console.error(e);
     return send(res, 502, { error: "Upstream failure. TLine returns no verdict rather than a guessed one." });
   }

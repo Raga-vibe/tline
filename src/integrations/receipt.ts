@@ -41,6 +41,9 @@ async function loadKeypair(): Promise<Keypair | null> {
   }
 }
 
+// Vercel stops the function at 60s; a receipt must never hold the verdict past that.
+const RECEIPT_TIMEOUT_MS = Number(process.env.RECEIPT_TIMEOUT_MS ?? 20_000);
+
 const written = new Map<string, Receipt>(); // hash -> receipt: never write the same verdict twice
 
 export async function writeReceipt(v: Verdict): Promise<Receipt> {
@@ -56,7 +59,11 @@ export async function writeReceipt(v: Verdict): Promise<Receipt> {
   try {
     const conn = new Connection(rpc, "confirmed");
     const ix = new TransactionInstruction({ keys: [{ pubkey: kp.publicKey, isSigner: true, isWritable: false }], programId: MEMO, data: Buffer.from(memo, "utf8") });
-    const sig = await sendAndConfirmTransaction(conn, new Transaction().add(ix), [kp], { commitment: "confirmed" });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sig = await Promise.race([
+      sendAndConfirmTransaction(conn, new Transaction().add(ix), [kp], { commitment: "confirmed" }),
+      new Promise<never>((_, rej) => (timer = setTimeout(() => rej(new Error(`not confirmed within ${RECEIPT_TIMEOUT_MS / 1000}s`)), RECEIPT_TIMEOUT_MS))),
+    ]).finally(() => clearTimeout(timer));
     const r: Receipt = {
       status: "written",
       signature: sig,

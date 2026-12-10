@@ -55,6 +55,7 @@ export function makeBag(assess: Assess, holdings: Holdings, prices: Prices, opts
   const ttl = opts.ttlMs ?? 2 * 60_000;
   const now = opts.now ?? (() => new Date());
   const cache = new Map<string, { at: number; bag: Bag }>();
+  const inflight = new Map<string, Promise<Bag>>(); // the share card and the JSON for one wallet share a build
 
   async function build(owner: string): Promise<Bag> {
     const held = await holdings(owner); // throws on RPC failure: no bag rather than a wrong one
@@ -105,9 +106,17 @@ export function makeBag(assess: Assess, holdings: Holdings, prices: Prices, opts
     if (!isValidMint(owner)) throw new InputError("Not a valid Solana wallet address.");
     const hit = cache.get(owner);
     if (hit && now().getTime() - hit.at < ttl) return { ...hit.bag, cached: true };
-    const b = await build(owner);
-    if (cache.size > 200) cache.clear();
-    cache.set(owner, { at: now().getTime(), bag: b });
-    return { ...b, cached: false };
+    let p = inflight.get(owner);
+    if (!p) {
+      p = build(owner)
+        .then((b) => {
+          if (cache.size > 200) cache.clear();
+          cache.set(owner, { at: now().getTime(), bag: b });
+          return b;
+        })
+        .finally(() => inflight.delete(owner));
+      inflight.set(owner, p);
+    }
+    return { ...(await p), cached: false };
   };
 }

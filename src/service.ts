@@ -77,6 +77,7 @@ export function makeService(deps: Deps = {}) {
 
     const p = run(mint, Math.round(positionUsd))
       .then((v) => {
+        if (cache.size > 1000) cache.clear(); // bound memory on a long-lived instance
         cache.set(key, { at: now().getTime(), value: v });
         return v;
       })

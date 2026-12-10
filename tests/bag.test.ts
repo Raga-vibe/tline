@@ -71,3 +71,14 @@ describe("bag check", () => {
     expect(h).toEqual([{ mint: A, amount: 4, decimals: 6 }, { mint: C, amount: 3, decimals: 6 }]);
   });
 });
+
+describe("bag check concurrency", () => {
+  it("joins concurrent requests for the same wallet into one onchain read", async () => {
+    let reads = 0;
+    const bag = makeBag(async () => verdict("PRICED", 0.3), async () => (reads++, await new Promise((r) => setTimeout(r, 5)), [{ mint: A, amount: 10, decimals: 5 }]), async () => ({ [A]: 20 }));
+    const [x, y] = await Promise.all([bag(OWNER), bag(OWNER)]);
+    expect(reads).toBe(1);
+    expect(x.paperUsd).toBe(200);
+    expect(y.collateralUsd).toBe(x.collateralUsd);
+  });
+});
