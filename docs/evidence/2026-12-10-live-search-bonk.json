@@ -1,0 +1,56 @@
+{
+  "query": "bonk",
+  "results": [
+    {
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "symbol": "Bonk",
+      "name": "Bonk",
+      "imageUrl": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+      "liquidityUsd": 692719.5214999999
+    },
+    {
+      "mint": "CKfatsPMUf8SkiURsDXs7eK6GWb4Jsd6UDbs7twMCWxo",
+      "symbol": "BERN",
+      "name": "BonkEarn",
+      "imageUrl": "https://coin-images.coingecko.com/coins/images/32946/large/bonkearn.jpeg?1699927347",
+      "liquidityUsd": 247997.6761
+    },
+    {
+      "mint": "5Htub56zFC6gyp4UKKjEb21JTSrWheHbNwbxmXedbonk",
+      "symbol": "SAVIOUR",
+      "name": "Bonk Level Saviour",
+      "imageUrl": "https://coin-images.coingecko.com/coins/images/67145/large/utx7t9du1ja2y23wzp06cwt6pbbk.?1751889648",
+      "liquidityUsd": 163422.9113
+    },
+    {
+      "mint": "CDBdbNqmrLu1PcgjrFG52yxg71QnFhBZcUE6PSFdbonk",
+      "symbol": "LetsBONK",
+      "name": "Let's BONK",
+      "imageUrl": "https://coin-images.coingecko.com/coins/images/55364/large/bonk.jpg?1745661673",
+      "liquidityUsd": 81975.0332
+    },
+    {
+      "mint": "DNm9EGAXRHiWL4J1e4xm11s4cTXm2NZwXZHMNcBwtZGv",
+      "symbol": "BONK",
+      "name": "bonkcoin",
+      "imageUrl": null,
+      "liquidityUsd": 12726.0342
+    },
+    {
+      "mint": "6yiDKPDbqWLGAEBkDvVg6UNrKsLsPVkLbA1TJo4KCdzP",
+      "symbol": "BONK2.0",
+      "name": "Bonk 2.0",
+      "imageUrl": "https://coin-images.coingecko.com/coins/images/35814/large/imresizer-1709790961908.jpg?1709885046",
+      "liquidityUsd": 5641.1558
+    },
+    {
+      "mint": "ikkkPeHpU6mrZMcVm5jnB6gX3cgz5uwMJxD8nLT8ya2",
+      "symbol": "bonk",
+      "name": "bonkcoin",
+      "imageUrl": "https://assets.geckoterminal.com/2jkwo3sjgf2h6xu6wq8l6k0pxf5u",
+      "liquidityUsd": 2045.7493
+    }
+  ],
+  "attribution": "Data by CoinGecko API"
+}
+HTTP 200 in 0.692947s

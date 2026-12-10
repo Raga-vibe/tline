@@ -13,11 +13,11 @@ TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail toke
 ## Proof
 | Sponsor | What runs | Proof |
 |---|---|---|
-| CoinGecko API (Pro, onchain) | token, pools, daily OHLCV, top holders per verdict | [evidence log](docs/evidence/README.md) |
-| Solana | verdict hash written via Memo program (devnet) | [JUP $100k receipt](https://explorer.solana.com/tx/3gHZatqTAP6m78oVxd3t5UYUD7ktLSxPZDnQ73SrhbLsH1MMLctUF61VrVBUojtSsxf1S9mGB1xU1Z7KpV7g3kE3?cluster=devnet) |
+| CoinGecko API (Pro, onchain) | token, pools, daily OHLCV, top holders per verdict; trending pools for the leaderboard; search by name | [live evidence log](docs/evidence/README.md) |
+| Solana | verdict hash written via Memo program (devnet) | [JUP $100k receipt](https://explorer.solana.com/tx/2hmUMGqMar9cxQH4b9vmxAMBhACv1mPUhx2vVNuJN73xHo9qUNfj1e5hU5fKMJCafov8GJgWSLC5TfJ62tBQmwf1?cluster=devnet) · [unknown mint refusal](https://explorer.solana.com/tx/5NtP5J6DhNdHZVdKLM5jxEwsfLy51sR1tQxcgrRuRcpEochN7CDuYR7ozzVwwAKSkhh7NEtwj6axes2T3CPWEjDK?cluster=devnet) |
 | Jupiter | live exit quote, worse of model and live is used | quote impact in each evidence file |
 
-Real example: **JUP** shows a $675M market cap, but only **$170,693** can be sold at 10% slippage. A $100k position gets a 28.7% haircut; a $1M position gets 62.0%.
+Real example (live, Dec 10 2026): **JUP** shows a $661.7M market cap, but only **$171,502** can be sold at 10% slippage. A $100k position gets a 28.7% haircut (max LTV 71%); a $1M position gets 61.9% (max LTV 38%).
 
 ## The problem
 When a protocol accepts a token as collateral, it usually values it at market cap or spot price. For long-tail tokens that number is fiction: a $600M market cap can sit on $3M of pool liquidity. When a liquidation happens, the lender sells into thin pools and eats the gap as bad debt.
@@ -33,10 +33,10 @@ Paste a mint and a position size. TLine:
 **Failure rule:** missing, stale or contradictory data never produces a better number. It produces UNPRICEABLE.
 
 ## Verify in 2 minutes
-1. Open **https://tline-nine.vercel.app** and click **JUP**. Note the market cap vs the bar for what is actually sellable at 10% slippage.
+1. Open **https://tline-nine.vercel.app**. The top of the page already compares JUP's market cap with what is sellable at 10% slippage. Search any token by name, or click **JUP** for a full check with a receipt.
 2. Switch to a **$1M position**. The haircut rises: TLine sizes the exit, not the token.
 3. Click **Jupiter down** (a labelled failure drill). Verdict flips to UNPRICEABLE, 100% haircut.
-4. Click the receipt link and match the verdict sha256 to the memo on Solana Explorer.
+4. Click **Solana receipt** under the verdict and match the verdict sha256 to the memo on Solana Explorer.
 5. Scroll to **Paper vs real**: about 30 Solana tokens (a fixed basket plus what is trending on CoinGecko right now) ranked by haircut, with the reason for every UNPRICEABLE one.
 
 ## Live vs simulated

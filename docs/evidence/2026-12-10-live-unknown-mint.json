@@ -1,0 +1,143 @@
+{
+  "verdict": {
+    "version": 1,
+    "mint": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+    "symbol": "?",
+    "positionUsd": 100000,
+    "status": "UNPRICEABLE",
+    "haircut": 1,
+    "maxLtv": 0,
+    "realizableUsd": 0,
+    "marketCapUsd": null,
+    "sellableUsd": {
+      "at2pct": 0,
+      "at5pct": 0,
+      "at10pct": 0
+    },
+    "paperToReal": null,
+    "components": {
+      "slippage": 1,
+      "volatilityBuffer": 1,
+      "concentration": 0.1
+    },
+    "modelImpact": 1,
+    "jupiterImpact": null,
+    "rules": [
+      {
+        "id": "source_ok",
+        "label": "Market data loaded",
+        "value": "CoinGecko 404 on /tokens/9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin; CoinGecko 404 on /tokens/9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin/pools",
+        "threshold": "no errors",
+        "pass": false,
+        "blocking": true
+      },
+      {
+        "id": "fresh",
+        "label": "Data freshness",
+        "value": "0s old",
+        "threshold": "<= 300s",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "min_liquidity",
+        "label": "Total pool liquidity",
+        "value": "$0",
+        "threshold": ">= $25,000",
+        "pass": false,
+        "blocking": true
+      },
+      {
+        "id": "pool_age",
+        "label": "Deepest pool age",
+        "value": "unknown",
+        "threshold": ">= 72h",
+        "pass": false,
+        "blocking": true
+      },
+      {
+        "id": "price_agreement",
+        "label": "Price spread across pools",
+        "value": "single pool",
+        "threshold": "<= 5.0%",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "activity",
+        "label": "Trades in last 24h",
+        "value": "0",
+        "threshold": ">= 10",
+        "pass": false,
+        "blocking": true
+      },
+      {
+        "id": "history",
+        "label": "Daily price history",
+        "value": "0 days",
+        "threshold": ">= 7 days",
+        "pass": false,
+        "blocking": true
+      },
+      {
+        "id": "exit_quote",
+        "label": "Independent exit quote (Jupiter)",
+        "value": "unavailable",
+        "threshold": "route found",
+        "pass": false,
+        "blocking": true
+      },
+      {
+        "id": "model_agreement",
+        "label": "Model vs live quote",
+        "value": "n/a",
+        "threshold": "live <= 2x model",
+        "pass": true,
+        "blocking": false
+      },
+      {
+        "id": "concentration",
+        "label": "Top-10 holder share",
+        "value": "unknown (penalised)",
+        "threshold": "<= 50.0% for no penalty",
+        "pass": false,
+        "blocking": false
+      }
+    ],
+    "reasons": [
+      "Market data loaded: CoinGecko 404 on /tokens/9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin; CoinGecko 404 on /tokens/9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin/pools (needs no errors)",
+      "Total pool liquidity: $0 (needs >= $25,000)",
+      "Deepest pool age: unknown (needs >= 72h)",
+      "Trades in last 24h: 0 (needs >= 10)",
+      "Daily price history: 0 days (needs >= 7 days)",
+      "Independent exit quote (Jupiter): unavailable (needs route found)"
+    ],
+    "inputs": {
+      "fetchedAt": "2026-12-10T10:29:54.343Z",
+      "source": "coingecko-pro",
+      "poolCount": 0,
+      "totalReserveUsd": 0
+    },
+    "hash": "6b0d46dd22405bf34a9106005f3a16db94e51b124189b6533b60817ca8f20d33"
+  },
+  "quote": null,
+  "receipt": {
+    "status": "written",
+    "signature": "5NtP5J6DhNdHZVdKLM5jxEwsfLy51sR1tQxcgrRuRcpEochN7CDuYR7ozzVwwAKSkhh7NEtwj6axes2T3CPWEjDK",
+    "cluster": "devnet",
+    "memo": "{\"app\":\"tline\",\"v\":1,\"mint\":\"9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin\",\"st\":\"U\",\"hc\":1,\"ltv\":0,\"pos\":100000,\"h\":\"6b0d46dd22405bf34a9106005f3a16db94e51b124189b6533b60817ca8f20d33\"}",
+    "explorer": "https://explorer.solana.com/tx/5NtP5J6DhNdHZVdKLM5jxEwsfLy51sR1tQxcgrRuRcpEochN7CDuYR7ozzVwwAKSkhh7NEtwj6axes2T3CPWEjDK?cluster=devnet"
+  },
+  "token": {
+    "name": "Unknown",
+    "symbol": "?",
+    "imageUrl": null,
+    "priceUsd": null,
+    "fdvUsd": null
+  },
+  "pools": [],
+  "attribution": "Data by CoinGecko API",
+  "cached": false,
+  "simulated": null
+}
+HTTP 200 in 0.877611s
