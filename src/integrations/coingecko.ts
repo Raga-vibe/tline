@@ -129,4 +129,16 @@ export class CoinGecko {
       sourceErrors: errors,
     };
   }
+
+  /** Base-token mints of Solana pools trending on CoinGecko right now. */
+  async trendingMints(): Promise<string[]> {
+    const r = await this.get(`/trending_pools?page=1`);
+    const out: string[] = [];
+    for (const p of r?.data ?? []) {
+      const id: string = p.relationships?.base_token?.data?.id ?? "";
+      const m = id.replace(/^solana_/, "");
+      if (m && !out.includes(m)) out.push(m);
+    }
+    return out;
+  }
 }

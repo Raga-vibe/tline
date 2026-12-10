@@ -6,6 +6,8 @@ TLine tells a Solana lender, DAO treasury or risk desk how much a long-tail toke
 
 ![CI](https://github.com/Raga-vibe/tline/actions/workflows/ci.yml/badge.svg)
 
+**Live demo: https://tline-nine.vercel.app** · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
+
 > Built for **Long Tail**, the CoinGecko API x Superteam Solana hackathon (Analytics track), Dec 2026. Data by CoinGecko API.
 
 ## Proof
@@ -31,10 +33,11 @@ Paste a mint and a position size. TLine:
 **Failure rule:** missing, stale or contradictory data never produces a better number. It produces UNPRICEABLE.
 
 ## Verify in 2 minutes
-1. Open the live demo (link below) and click **JUP**. Note the market cap vs the bar for what is actually sellable at 10% slippage.
+1. Open **https://tline-nine.vercel.app** and click **JUP**. Note the market cap vs the bar for what is actually sellable at 10% slippage.
 2. Switch to a **$1M position**. The haircut rises: TLine sizes the exit, not the token.
 3. Click **Jupiter down** (a labelled failure drill). Verdict flips to UNPRICEABLE, 100% haircut.
 4. Click the receipt link and match the verdict sha256 to the memo on Solana Explorer.
+5. Scroll to **Paper vs real**: about 30 Solana tokens (a fixed basket plus what is trending on CoinGecko right now) ranked by haircut, with the reason for every UNPRICEABLE one.
 
 ## Live vs simulated
 | Feature | State | Evidence / limitation |
@@ -43,6 +46,7 @@ Paste a mint and a position size. TLine:
 | Deterministic haircut engine | Live | `src/core/haircut.ts`, unit tests |
 | Jupiter exit quote cross-check | Live | quote only, no swap is sent |
 | Solana receipt (Memo) | Live on devnet | not mainnet |
+| Leaderboard (fixed basket + CoinGecko trending pools) | Live | `src/leaderboard.ts`, 10 min cache, no receipts per row |
 | Failure drills in the UI | Simulated (labelled) | one dependency forced to fail, real code path |
 | Lending integration (reading TLine onchain) | Not built | roadmap |
 
@@ -54,6 +58,8 @@ mint + position ─► CoinGecko onchain API ─► snapshot ─► rules engine
 - `src/core`: pure, deterministic engine and shared types
 - `src/integrations`: CoinGecko, Jupiter, Solana receipt
 - `src/service.ts`: validation, de-duplication, 60s cache, evidence log
+- `src/leaderboard.ts`: same engine over a basket + trending tokens, ranked
+- `src/app.ts`: HTTP handler shared by `src/server.ts` (local) and `api/index.ts` (Vercel)
 - `web/index.html`: no-build UI
 
 ## Quick start
@@ -66,7 +72,9 @@ npm run check -- JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN 100000   # happy pa
 npm run check -- So1aNaTokenThatDoesNotExist11111111111111111         # failure path, exit 2
 npm test
 ```
-API: `GET /api/haircut/:mint?position=100000` · `GET /api/rules`
+API: `GET /api/haircut/:mint?position=100000` · `GET /api/leaderboard?position=100000` · `GET /api/rules`
+
+Deploy: import the repo on Vercel and set `COINGECKO_API_KEY`, `SOLANA_CLUSTER=devnet`, `SOLANA_RECEIPT_SECRET`.
 
 ## Tests
 Unit tests cover the math, the happy path, every blocking rule (thin liquidity, young pool, price disagreement, no trades, short history, stale data, CoinGecko failure, Jupiter failure), conservative adjustments, de-duplication and receipt idempotency.
@@ -76,6 +84,7 @@ Unit tests cover the math, the happy path, every blocking rule (thin liquidity, 
 - Volatility buffer uses 30 daily closes from the deepest pool.
 - Holder data is CoinGecko Beta and can include pool or exchange wallets.
 - Receipts are on devnet.
+- Only pools that traded in the last 24h count. Idle pools keep stale prices and reserves, so they are ignored rather than allowed to inflate liquidity.
 
 ## Roadmap
 - Anchor program storing the latest haircut per mint for other programs to read

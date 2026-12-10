@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/index.ts": { "includeFiles": "web/**", "maxDuration": 30 }
+    "api/index.ts": { "includeFiles": "web/**", "maxDuration": 60 }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index?__p=/$1" }]
 }

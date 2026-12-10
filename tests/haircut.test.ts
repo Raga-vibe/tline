@@ -108,3 +108,15 @@ describe("conservative adjustments", () => {
     expect(v.maxLtv).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe("stale pools", () => {
+  it("ignores idle pools: a stale price and reserve cannot inflate liquidity or block on spread", () => {
+    const base = healthy();
+    const stale = { address: "old", dex: "raydium", name: "JUP / SOL (idle)", reserveUsd: 50_000_000, priceUsd: 25, volume24hUsd: 0, txns24h: 0, createdAt: "2023-01-01T00:00:00Z" };
+    const withStale = evaluate({ ...base, pools: [...base.pools, stale] }, 100_000, quote(0.02), NOW);
+    const clean = evaluate(base, 100_000, quote(0.02), NOW);
+    expect(withStale.haircut).toBe(clean.haircut);
+    expect(withStale.realizableUsd).toBe(clean.realizableUsd);
+    expect(withStale.status).toBe("PRICED");
+  });
+});

@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { BASKET, makeLeaderboard } from "../src/leaderboard.js";
+
+const fake = (hc: Record<string, number | "X">) => async (mint: string) => {
+  const h = hc[mint];
+  if (h === "X") throw new Error("CoinGecko 404");
+  const priced = typeof h === "number";
+  return {
+    token: { name: mint, symbol: mint.slice(0, 3), priceUsd: 1, fdvUsd: null },
+    verdict: {
+      status: priced ? "PRICED" : "UNPRICEABLE", haircut: priced ? h : 1, maxLtv: priced ? 1 - (h as number) : 0,
+      marketCapUsd: 1e6, sellableUsd: { at2pct: 0, at5pct: 0, at10pct: 1000 }, paperToReal: 0.001,
+      reasons: priced ? [] : ["Total pool liquidity: $0"],
+    },
+  } as any;
+};
+
+describe("leaderboard", () => {
+  it("ranks PRICED by lowest haircut and puts UNPRICEABLE and errors last", async () => {
+    const hc: Record<string, number | "X"> = {};
+    BASKET.forEach((b, i) => (hc[b.mint] = 0.2 + i * 0.01));
+    hc[BASKET[0].mint] = "X";
+    const lb = makeLeaderboard(fake(hc), async () => ["NEWmint111", BASKET[1].mint, "So11111111111111111111111111111111111111112"]);
+    const b = await lb(100000);
+    expect(b.rows.length).toBe(BASKET.length + 1); // trending dedupes basket + SOL
+    expect(b.rows[0].mint).toBe(BASKET[1].mint);
+    const last = b.rows.slice(-2).map((r) => r.status);
+    expect(last).toEqual(["UNPRICEABLE", "UNPRICEABLE"]);
+    expect(b.rows.find((r) => r.mint === BASKET[0].mint)?.reason).toContain("404");
+    expect(b.attribution).toBe("Data by CoinGecko API");
+  });
+
+  it("still ranks the basket when trending fails, and caches", async () => {
+    let calls = 0;
+    const lb = makeLeaderboard(async (m, p) => (calls++, fake({ [m]: 0.3 })(m)), async () => { throw new Error("down"); });
+    const a = await lb(100000);
+    const b = await lb(100000);
+    expect(a.rows.length).toBe(BASKET.length);
+    expect(b.cached).toBe(true);
+    expect(calls).toBe(BASKET.length);
+  });
+});

@@ -46,6 +46,21 @@
   footer { margin-top: 40px; color: var(--mute); font-size: 13px; }
   footer a, .card a { color: var(--teal); }
   .attr { margin-top: 16px; font-size: 12px; color: var(--mute); }
+  .sec { margin-top: 40px; }
+  .sec h2 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sec p.sub { color: var(--mute); margin: 0 0 12px; font-size: 14px; }
+  .lb { overflow-x: auto; }
+  .lb table { min-width: 680px; }
+  .lb th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); font-weight: 600; padding: 8px 6px; }
+  .lb td { white-space: nowrap; }
+  .lb tr.row { cursor: pointer; }
+  .lb tr.row:hover td { background: #162021; }
+  .tag { font-size: 10px; letter-spacing: .06em; color: var(--amber); border: 1px solid #4a3b1b; border-radius: 6px; padding: 1px 5px; margin-left: 6px; }
+  .why { color: var(--mute); font-size: 12px; white-space: normal !important; max-width: 260px; }
+  .headline { display:flex; gap: 28px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .headline b { display:block; font-size: 26px; letter-spacing: -0.02em; }
+  .steps { margin: 0; padding-left: 20px; color: var(--mute); font-size: 14px; }
+  .steps li { margin: 4px 0; } .steps b { color: var(--ink); }
   @media (max-width: 640px) { form { grid-template-columns: 1fr; } .big { font-size: 36px; } }
 </style>
 </head>
@@ -76,6 +91,23 @@
   </div>
 
   <div id="out"></div>
+
+  <section class="sec" id="board">
+    <h2>Paper vs real: Solana tokens as collateral</h2>
+    <p class="sub">Same rules for every token, ranked by haircut at the position size above. Click a row for the full verdict and its Solana receipt.</p>
+    <div id="lbhead" class="headline"></div>
+    <div class="lb card" style="margin-top:0;padding:10px 14px"><div id="lb">Scoring tokens…</div></div>
+  </section>
+
+  <section class="sec">
+    <h2>Verify in 2 minutes</h2>
+    <ol class="steps">
+      <li>Click <b>JUP</b>. Note the gap between market cap and what is actually sellable at 10% slippage.</li>
+      <li>Open the <b>receipt</b> link: the verdict hash is in a Memo on Solana devnet.</li>
+      <li>Click <b>CoinGecko outage</b>: the same token turns <b>UNPRICEABLE</b> with a 100% haircut, never a guessed number.</li>
+      <li>Raw JSON: <a href="/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000" target="_blank" rel="noopener">/api/haircut/JUP</a> · <a href="/api/leaderboard" target="_blank" rel="noopener">/api/leaderboard</a> · <a href="/api/rules" target="_blank" rel="noopener">/api/rules</a></li>
+    </ol>
+  </section>
 
   <footer>
     TLine prices collateral the way a liquidator would: by what the pools can absorb today. Rules are deterministic; missing or conflicting data returns <b>UNPRICEABLE</b>, never a better number.
@@ -143,6 +175,31 @@ function render(d) {
     <div class="attr">${d.attribution} · source: ${v.inputs.source} · ${v.inputs.poolCount} pools · fetched ${v.inputs.fetchedAt}${d.cached ? " · cached" : ""}</div>
   </div>`;
 }
+
+const short = (n) => n == null ? "n/a" : n >= 1e9 ? "$" + (n/1e9).toFixed(2) + "B" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + (n/1e3).toFixed(0) + "k" : "$" + Math.round(n);
+async function loadBoard() {
+  const pos = $("#pos").value;
+  $("#lb").textContent = "Scoring tokens with live CoinGecko data…";
+  try {
+    const r = await fetch(`/api/leaderboard?position=${pos}`);
+    const b = await r.json();
+    if (!r.ok) throw new Error(b.error || "Leaderboard failed");
+    const cap = b.rows.reduce((s, x) => s + (x.marketCapUsd || 0), 0);
+    const sell = b.rows.reduce((s, x) => s + (x.sellable10Usd || 0), 0);
+    $("#lbhead").innerHTML = `<div><span class="label">Tokens scored</span><b>${b.rows.length}</b></div>
+      <div><span class="label">Combined market cap</span><b>${short(cap)}</b></div>
+      <div><span class="label">Sellable at 10% slippage</span><b>${short(sell)}</b></div>
+      <div><span class="label">Unpriceable</span><b style="color:var(--red)">${b.unpriceable}</b></div>`;
+    $("#lb").innerHTML = `<table><tr><th>#</th><th>Token</th><th>Status</th><th>Haircut</th><th>Max LTV</th><th>Market cap</th><th>Sellable @10%</th><th>Why</th></tr>` +
+      b.rows.map(x => `<tr class="row" data-m="${esc(x.mint)}"><td>${x.rank}</td><td><b>${esc(x.symbol)}</b>${x.group === "trending" ? '<span class="tag">TRENDING</span>' : ""}</td>
+        <td class="${x.status === "PRICED" ? "PASS" : "BLOCK"}" style="font-weight:700;font-size:12px">${x.status}</td><td>${pct(x.haircut)}</td><td>${Math.round(x.maxLtv * 100)}%</td>
+        <td>${short(x.marketCapUsd)}</td><td>${short(x.sellable10Usd)}</td><td class="why">${esc(x.reason ?? "")}</td></tr>`).join("") + `</table>
+      <div class="attr">${b.attribution} · ${b.positionUsd.toLocaleString("en-US")} USD position · generated ${b.generatedAt}${b.cached ? " · cached" : ""}</div>`;
+    document.querySelectorAll("tr.row").forEach(tr => tr.onclick = () => { sim = null; $("#mint").value = tr.dataset.m; window.scrollTo({ top: 0, behavior: "smooth" }); run(); });
+  } catch (e) { $("#lb").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+$("#pos").onchange = () => loadBoard();
+loadBoard();
 </script>
 </body>
 </html>

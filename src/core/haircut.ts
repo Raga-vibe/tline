@@ -73,7 +73,9 @@ export function evaluate(
   const rules: RuleResult[] = [];
   const add = (r: RuleResult) => rules.push(r);
 
-  const pools = snap.pools.filter((p) => Number.isFinite(p.reserveUsd) && p.reserveUsd > 0);
+  // Only pools that traded in the last 24h count. An idle pool keeps a stale price and a
+  // reserve valued at that stale price, which would inflate liquidity (never the favorable number).
+  const pools = snap.pools.filter((p) => Number.isFinite(p.reserveUsd) && p.reserveUsd > 0 && (p.txns24h || 0) > 0);
   const totalReserve = pools.reduce((s, p) => s + p.reserveUsd, 0);
   const depth = exitDepthUsd(pools);
 
