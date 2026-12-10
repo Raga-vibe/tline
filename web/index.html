@@ -254,6 +254,11 @@
     .how { grid-template-columns: 1fr; }
     .vhead .right { margin-left: 0; width: 100%; }
     .ladder .row { grid-template-columns: 76px 1fr 78px; }
+    /* rules table: threshold moves under the rule on narrow screens instead of breaking one character per line */
+    .rules tr { display: grid; grid-template-columns: 56px 1fr auto; column-gap: 8px; border-top: 1px solid var(--line); padding: 6px 0; }
+    .rules td { border-top: 0; padding: 2px 0; }
+    .rules td.s { width: auto; }
+    .rules td.mono { grid-column: 2 / -1; word-break: normal; overflow-wrap: anywhere; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal, details[open] .rules tr { opacity: 1; transform: none; filter: none; } }
   img.tk, .lrow img { background: #1a1f30; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }

@@ -65,6 +65,7 @@ Bad input returns 400. An upstream failure returns 502 with no verdict, never a 
 See `.env.example`. `COINGECKO_API_KEY` (Pro), `SOLANA_CLUSTER`, `SOLANA_RPC_URL`, `SOLANA_RECEIPT_SECRET` (devnet signer). Optional: `SOLANA_MAINNET_RPC`, `JUPITER_QUOTE_URL`, `CG_TIMEOUT_MS`, `RECEIPT_TIMEOUT_MS`, `EVIDENCE_PATH`.
 
 ## Changelog
+- 2026-12-10: rules table readable on phones (threshold under the rule) and visible with reduced motion on.
 - 2026-12-10: dark and light theme toggle (dark is the original design; light keeps the violet to green gradient and risk hues, with text shades darkened for WCAG AA). Choice saved in localStorage, system setting followed until chosen, set before first paint. Share card PNGs unchanged.
 - 2026-12-10: audit pass. Leaderboard cached per position size (concurrent $10k and $1M requests could get each other's board), wallet requests de-duplicated, `simulate` only accepts the two drills, malformed URL escapes return 400, security headers, short CDN cache on public reads, receipt confirm limit, OHLCV and holders fetched in parallel, keyboard focus and ARIA fixes, attribution on search results. 53 tests.
 - 2026-12-10: first build. Engine, CoinGecko and Jupiter integration, devnet receipts, Vercel deploy, leaderboard, search, UI, wallet bag check, share cards, Wallet Standard connect.
