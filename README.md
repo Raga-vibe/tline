@@ -6,7 +6,7 @@ TLine tells a Solana lender how much a long-tail token is really worth as collat
 
 [![CI](https://github.com/Raga-vibe/tline/actions/workflows/ci.yml/badge.svg)](https://github.com/Raga-vibe/tline/actions/workflows/ci.yml)
 
-**Live demo: https://tline-nine.vercel.app** · [Demo video (1:53, captioned)](docs/demo/tline-demo.mp4) · [Pitch deck (PDF)](docs/TLine-deck.pdf) · [Build log on X](https://x.com/ragacrypt/status/2131074081827246157) · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
+**Live demo: https://tline-nine.vercel.app** · [Pitch deck (PDF)](docs/TLine-deck.pdf) · [Build log on X](https://x.com/ragacrypt/status/2131074081827246157) · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
 
 ![TLine: JUP market cap vs what is actually sellable, with a live verdict](docs/screenshots/hero.png)
 
@@ -54,7 +54,7 @@ Endpoint list: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#coingecko-endpoints).
 Pure engine in `src/core`, one file per integration in `src/integrations`, shared HTTP handler for local and Vercel, no-build UI in `web/`. Details, rules and API: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Live demo
-https://tline-nine.vercel.app (Vercel, CoinGecko Pro key, devnet receipts). Backup: [captioned video](docs/demo/tline-demo.mp4) and the screenshots below.
+https://tline-nine.vercel.app (Vercel, CoinGecko Pro key, devnet receipts). Backup: the screenshots below.
 
 | Success: BONK $100k, PRICED | Failure drill: CoinGecko outage, UNPRICEABLE |
 |---|---|
