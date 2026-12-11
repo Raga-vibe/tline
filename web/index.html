@@ -433,6 +433,13 @@ function ticks(root) {
     requestAnimationFrame(step);
   });
 }
+/* fetch JSON; a non-JSON answer (a platform timeout page) becomes a readable error, never a parse message */
+async function getJson(url) {
+  const r = await fetch(url); let d = null;
+  try { d = await r.json(); } catch {}
+  if (!r.ok || !d) throw new Error(d?.error || (r.status === 504 ? "The server took too long to answer." : `Request failed (HTTP ${r.status}).`));
+  return d;
+}
 function glide() { const on = $("#seg button.on"), pill = $("#seg .pill"); if (!on || !pill) return; pill.style.left = on.offsetLeft + "px"; pill.style.width = on.offsetWidth + "px"; }
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -541,12 +548,14 @@ async function check(mint, { sim = null, preview = false, quiet = false } = {}) 
   if (!quiet) { skeleton(); $("#go").disabled = true; }
   try {
     const q = new URLSearchParams({ position: state.pos }); if (sim) q.set("simulate", sim); if (preview) q.set("preview", "1");
-    const r = await fetch(`/api/haircut/${encodeURIComponent(mint)}?${q}`); const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Request failed");
+    const d = await getJson(`/api/haircut/${encodeURIComponent(mint)}?${q}`);
     if (d.token.imageUrl) logos[d.token.symbol] = d.token.imageUrl;
     hero(d); render(d, preview);
     if (!quiet) $("#out").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-  } catch (e) { $("#out").innerHTML = `<div class="verdict"><div class="err" role="alert">${esc(e.message)}</div></div>`; }
+  } catch (e) {
+    $("#out").innerHTML = `<div class="verdict"><div class="err" role="alert">${esc(e.message)}</div></div>`;
+    $("#gap").querySelectorAll(".sk").forEach(s => s.replaceWith("n/a")); // a failed page-load example must not leave the hero loading forever
+  }
   finally { $("#go").disabled = false; }
 }
 
@@ -630,21 +639,23 @@ document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
 async function loadBoard() {
   $("#lb").innerHTML = Array.from({ length: 6 }, () => `<div class="lrow"><span class="sk" style="height:14px"></span><span class="sk" style="height:22px"></span><span class="sk" style="height:10px"></span><span class="sk" style="height:14px"></span><span class="sk" style="height:14px"></span><span></span></div>`).join("");
   try {
-    const r = await fetch(`/api/leaderboard?position=${state.pos}`); const b = await r.json();
-    if (!r.ok) throw new Error(b.error || "Leaderboard failed");
+    const b = await getJson(`/api/leaderboard?position=${state.pos}`);
     state.board = b; b.rows.forEach(x => { if (x.imageUrl) logos[x.symbol] = x.imageUrl; });
     document.querySelectorAll("#quick [data-sym]").forEach(c => { const u = logos[c.dataset.sym]; if (u) c.querySelector(".av").outerHTML = avatar(c.dataset.sym, u); });
     const cap = b.rows.reduce((s, x) => s + (x.marketCapUsd || 0), 0), sell = b.rows.reduce((s, x) => s + (x.sellable10Usd || 0), 0);
     $("#stats").innerHTML = `<div><span class="k">Tokens</span><b>${b.rows.length}</b></div><div><span class="k">Market cap</span><b>${short(cap)}</b></div>
       <div><span class="k">Sellable @10%</span><b style="color:var(--teal)">${short(sell)}</b></div><div><span class="k">Unpriceable</span><b style="color:var(--red)">${b.unpriceable}</b></div>`;
     paintBoard();
-  } catch (e) { $("#lb").innerHTML = `<div class="err" role="alert">${esc(e.message)}</div>`; }
+  } catch (e) {
+    $("#lb").innerHTML = `<div class="err" role="alert">${esc(e.message)}</div>`;
+    $("#stats").querySelectorAll(".sk").forEach(s => { s.classList.remove("sk"); s.removeAttribute("style"); s.textContent = "n/a"; });
+  }
 }
 function paintBoard() {
   const b = state.board; if (!b) return;
   const rows = b.rows.filter(x => state.filter === "all" || x.status === state.filter);
   $("#lb").innerHTML = `<div class="lrow hd"><span>#</span><span>Token</span><span class="hcH">Haircut</span><span>Max LTV</span><span class="mcH" style="text-align:right">Cap · sellable</span><span></span></div>` +
-    rows.map(x => { const ok = x.status === "PRICED"; return `<div class="lrow" data-m="${esc(x.mint)}" tabindex="0">
+    rows.map(x => { const ok = x.status === "PRICED"; return `<div class="lrow" data-m="${esc(x.mint)}" tabindex="0" role="button">
       <span class="rk">${x.rank}</span>
       <span class="tk">${avatar(x.symbol, x.imageUrl)}<span style="min-width:0"><b>${esc(x.symbol)}</b>${x.group === "trending" ? '<span class="tag">TRENDING</span>' : ""}<small>${esc(x.name || "")}</small></span></span>
       <span class="hc"><span class="track"><i style="width:${Math.max(2, x.haircut * 100)}%;--sev:${sev(x.haircut)}"></i></span><span>${ok ? pct(x.haircut) : "100%"}</span></span>
@@ -667,8 +678,7 @@ async function checkBag(addr) {
   const nu = new URL(location.href); nu.searchParams.set("wallet", addr); history.replaceState(null, "", nu);
   $("#bagout").innerHTML = `<div class="bagsum">${'<div><span class="sk" style="display:block;height:52px"></span></div>'.repeat(3)}</div><div class="board"><div class="brow"><span class="sk" style="height:18px;grid-column:1/-1"></span></div></div><p class="wsub">Reading token accounts on Solana, pricing them with CoinGecko…</p>`;
   try {
-    const r = await fetch(`/api/bag/${encodeURIComponent(addr)}`); const b = await r.json();
-    if (!r.ok) throw new Error(b.error || "Bag check failed");
+    const b = await getJson(`/api/bag/${encodeURIComponent(addr)}`);
     paintBag(b);
   } catch (e) { $("#bagout").innerHTML = `<div class="err" role="alert">${esc(e.message)} No number is shown rather than a guessed one.</div>`; }
 }
@@ -683,7 +693,7 @@ function paintBag(b) {
     </div>
     <div class="board">
       <div class="brow hd"><span>Token</span><span class="r">Value</span><span class="hcc">Verdict at this size</span><span class="r">Collateral</span></div>
-      ${b.rows.map(x => `<div class="brow" ${x.status !== "NOT_SCORED" ? `data-m="${esc(x.mint)}" data-v="${Math.round(x.valueUsd)}" tabindex="0"` : ""}>
+      ${b.rows.map(x => `<div class="brow" ${x.status !== "NOT_SCORED" ? `data-m="${esc(x.mint)}" data-v="${Math.round(x.valueUsd)}" tabindex="0" role="button"` : ""}>
         <span class="tk">${avatar(x.symbol, x.imageUrl)}<span style="min-width:0"><b>${esc(x.symbol === "?" ? x.mint.slice(0, 4) + "…" : x.symbol)}</b><small>${x.amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}</small></span></span>
         <span class="r">${short(x.valueUsd)}</span>
         <span class="hcc">${label(x)}${x.status !== "PRICED" && x.reason ? `<small>${esc(x.reason)}</small>` : ""}</span>

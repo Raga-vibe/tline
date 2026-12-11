@@ -32,7 +32,7 @@ describe("leaderboard", () => {
 
   it("still ranks the basket when trending fails, and caches", async () => {
     let calls = 0;
-    const lb = makeLeaderboard(async (m, p) => (calls++, fake({ [m]: 0.3 })(m)), async () => { throw new Error("down"); });
+    const lb = makeLeaderboard(async (m) => (calls++, fake({ [m]: 0.3 })(m)), async () => { throw new Error("down"); });
     const a = await lb(100000);
     const b = await lb(100000);
     expect(a.rows.length).toBe(BASKET.length);

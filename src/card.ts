@@ -13,7 +13,7 @@ export const money = (n: number | null) =>
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-const riskColor = (ltv: number) => (ltv >= 0.6 ? GREEN : ltv >= 0.4 ? AMBER : RED);
+const riskColor = (ltv: number) => (ltv >= 0.6 ? GREEN : ltv >= 0.3 ? AMBER : RED); // same bands as the page
 
 function frame(body: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">

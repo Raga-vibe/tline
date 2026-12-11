@@ -47,7 +47,7 @@ const SECURITY_HEADERS = {
 // Inline script and styles are part of the no-build page; this policy blocks framing, plugins and base-tag hijacks.
 const HTML_CSP = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'";
 
-function send(res: any, code: number, body: unknown, type = "application/json", cache = "no-store") {
+function send(res: ServerResponse, code: number, body: unknown, type = "application/json", cache = "no-store") {
   const headers: Record<string, string> = { "content-type": type, "access-control-allow-origin": "*", "cache-control": code === 200 ? cache : "no-store", ...SECURITY_HEADERS };
   if (type.startsWith("text/html")) headers["content-security-policy"] = HTML_CSP;
   res.writeHead(code, headers);

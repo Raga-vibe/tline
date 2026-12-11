@@ -5,7 +5,7 @@ import type { ExitQuote } from "../core/types.js";
  * position into USDC would actually return right now. No transaction is sent.
  */
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-const JUP = process.env.JUPITER_QUOTE_URL ?? "https://lite-api.jup.ag/swap/v1/quote";
+const JUP = process.env.JUPITER_QUOTE_URL || "https://lite-api.jup.ag/swap/v1/quote";
 
 export async function exitQuote(
   mint: string,

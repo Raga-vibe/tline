@@ -2,7 +2,7 @@
  * Read a wallet's SPL token balances straight from Solana mainnet (read-only RPC).
  * No signing, no funds: the owner address is the only input.
  */
-const RPC = process.env.SOLANA_MAINNET_RPC ?? "https://api.mainnet-beta.solana.com";
+const RPC = process.env.SOLANA_MAINNET_RPC || "https://api.mainnet-beta.solana.com";
 const PROGRAMS = [
   "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", // SPL Token
   "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", // Token-2022

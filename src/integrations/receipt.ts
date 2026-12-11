@@ -42,12 +42,13 @@ async function loadKeypair(): Promise<Keypair | null> {
 }
 
 // Vercel stops the function at 60s; a receipt must never hold the verdict past that.
-const RECEIPT_TIMEOUT_MS = Number(process.env.RECEIPT_TIMEOUT_MS ?? 20_000);
+const RECEIPT_TIMEOUT_MS = Number(process.env.RECEIPT_TIMEOUT_MS) || 20_000;
 
 const written = new Map<string, Receipt>(); // hash -> receipt: never write the same verdict twice
 
 export async function writeReceipt(v: Verdict): Promise<Receipt> {
-  const cluster = process.env.SOLANA_CLUSTER ?? "devnet";
+  // `||`, not `??`: a blank line copied from .env.example must fall back, not become "".
+  const cluster = process.env.SOLANA_CLUSTER || "devnet";
   const memo = memoFor(v);
   const prior = written.get(v.hash);
   if (prior) return prior;
@@ -55,7 +56,7 @@ export async function writeReceipt(v: Verdict): Promise<Receipt> {
   const kp = await loadKeypair();
   if (!kp) return { status: "skipped", cluster, memo, error: "SOLANA_RECEIPT_SECRET not set" };
 
-  const rpc = process.env.SOLANA_RPC_URL ?? `https://api.${cluster}.solana.com`;
+  const rpc = process.env.SOLANA_RPC_URL || `https://api.${cluster}.solana.com`;
   try {
     const conn = new Connection(rpc, "confirmed");
     const ix = new TransactionInstruction({ keys: [{ pubkey: kp.publicKey, isSigner: true, isWritable: false }], programId: MEMO, data: Buffer.from(memo, "utf8") });

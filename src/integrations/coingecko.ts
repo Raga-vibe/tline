@@ -7,7 +7,7 @@ import type { PoolSnapshot, TokenSnapshot } from "../core/types.js";
  */
 const PRO = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana";
 const PUBLIC = "https://api.geckoterminal.com/api/v2/networks/solana";
-const TIMEOUT_MS = Number(process.env.CG_TIMEOUT_MS ?? 8000);
+const TIMEOUT_MS = Number(process.env.CG_TIMEOUT_MS) || 8000;
 
 type Fetch = typeof fetch;
 
@@ -28,7 +28,6 @@ export class CoinGecko {
   private headers: Record<string, string>;
   private f: Fetch;
   private now: () => Date;
-  calls = 0;
 
   constructor(opts: CoinGeckoOptions = {}) {
     const key = opts.apiKey ?? process.env.COINGECKO_API_KEY;
@@ -40,7 +39,6 @@ export class CoinGecko {
   }
 
   private async get(path: string): Promise<any> {
-    this.calls++;
     const res = await this.f(`${this.base}${path}`, {
       headers: this.headers,
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -135,7 +133,6 @@ export class CoinGecko {
   /** Find Solana tokens by name or symbol: pools search, grouped by base token, deepest first. */
   async search(query: string): Promise<SearchHit[]> {
     const root = this.base.replace(/\/networks\/solana$/, "");
-    this.calls++;
     const res = await this.f(`${root}/search/pools?query=${encodeURIComponent(query)}&network=solana&include=base_token`, {
       headers: this.headers,
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -150,7 +147,6 @@ export class CoinGecko {
     const root = this.base.replace(/\/networks\/solana$/, "");
     for (let i = 0; i < mints.length; i += 30) {
       const chunk = mints.slice(i, i + 30);
-      this.calls++;
       const res = await this.f(`${root}/simple/networks/solana/token_price/${chunk.join(",")}`, {
         headers: this.headers,
         signal: AbortSignal.timeout(TIMEOUT_MS),
