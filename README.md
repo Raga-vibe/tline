@@ -6,7 +6,7 @@ TLine tells a Solana lender how much a long-tail token is really worth as collat
 
 [![CI](https://github.com/Raga-vibe/tline/actions/workflows/ci.yml/badge.svg)](https://github.com/Raga-vibe/tline/actions/workflows/ci.yml)
 
-**Live demo: https://tline-nine.vercel.app** · [Demo video (1:51, captioned)](docs/demo/tline-demo.mp4) · [Pitch deck (PDF)](docs/TLine-deck.pdf) · [Build log on X](https://x.com/ragacrypt/status/2131074081827246157) · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
+**Live demo: https://tline-nine.vercel.app** · [Demo video (1:53, captioned)](docs/demo/tline-demo.mp4) · [Pitch deck (PDF)](docs/TLine-deck.pdf) · [Build log on X](https://x.com/ragacrypt/status/2131074081827246157) · API: [/api/haircut/JUP](https://tline-nine.vercel.app/api/haircut/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?position=100000) · [/api/leaderboard](https://tline-nine.vercel.app/api/leaderboard)
 
 ![TLine: JUP market cap vs what is actually sellable, with a live verdict](docs/screenshots/hero.png)
 
