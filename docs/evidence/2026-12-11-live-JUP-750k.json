@@ -1,0 +1,336 @@
+{
+  "verdict": {
+    "version": 1,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "symbol": "JUP",
+    "positionUsd": 750000,
+    "status": "PRICED",
+    "haircut": 0.5603,
+    "maxLtv": 0.43,
+    "realizableUsd": 329775,
+    "marketCapUsd": 632801509.236286,
+    "sellableUsd": {
+      "at2pct": 30261.9,
+      "at5pct": 78043.84,
+      "at10pct": 164759.22
+    },
+    "paperToReal": 0.00026036,
+    "components": {
+      "slippage": 0.3359,
+      "volatilityBuffer": 0.1244,
+      "concentration": 0.1
+    },
+    "modelImpact": 0.3359,
+    "jupiterImpact": 0.1528,
+    "rules": [
+      {
+        "id": "source_ok",
+        "label": "Market data loaded",
+        "value": "ok",
+        "threshold": "no errors",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "fresh",
+        "label": "Data freshness",
+        "value": "0s old",
+        "threshold": "<= 300s",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "min_liquidity",
+        "label": "Total pool liquidity",
+        "value": "$2,965,666",
+        "threshold": ">= $25,000",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "pool_age",
+        "label": "Deepest pool age",
+        "value": "23932h",
+        "threshold": ">= 72h",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "price_agreement",
+        "label": "Price spread across pools",
+        "value": "0.4%",
+        "threshold": "<= 5.0%",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "activity",
+        "label": "Trades in last 24h",
+        "value": "34747",
+        "threshold": ">= 10",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "history",
+        "label": "Daily price history",
+        "value": "30 days",
+        "threshold": ">= 7 days",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "exit_quote",
+        "label": "Independent exit quote (Jupiter)",
+        "value": "15.3% impact",
+        "threshold": "route found",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "model_agreement",
+        "label": "Model vs live quote",
+        "value": "model 33.6% vs live 15.3%",
+        "threshold": "live <= 2x model",
+        "pass": true,
+        "blocking": false
+      },
+      {
+        "id": "concentration",
+        "label": "Top-10 holder share",
+        "value": "64.7%",
+        "threshold": "<= 50.0% for no penalty",
+        "pass": false,
+        "blocking": false
+      }
+    ],
+    "reasons": [],
+    "inputs": {
+      "fetchedAt": "2026-12-11T07:45:10.766Z",
+      "source": "coingecko-pro",
+      "poolCount": 20,
+      "totalReserveUsd": 2965665.98
+    },
+    "hash": "c983e8bdd3e3dfd1e8560d429a7b28faa4cd8c5e7796453f37fcc193a6a645ca"
+  },
+  "quote": {
+    "ok": true,
+    "requestedUsd": 750000,
+    "outUsd": 635434.595223,
+    "impact": 0.15275387303599997,
+    "route": "Whirlpool > Meteora DLMM > BisonFi > WhaleStreet"
+  },
+  "receipt": null,
+  "token": {
+    "name": "Jupiter",
+    "symbol": "JUP",
+    "imageUrl": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
+    "priceUsd": 0.1906390854,
+    "fdvUsd": 1308067287.23699
+  },
+  "pools": [
+    {
+      "address": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+      "dex": "meteora",
+      "name": "JUP / SOL",
+      "reserveUsd": 1323165.3303,
+      "priceUsd": 0.1906390854,
+      "volume24hUsd": 594506.674448905,
+      "txns24h": 790,
+      "createdAt": "2024-03-19T03:11:43Z"
+    },
+    {
+      "address": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+      "dex": "orca",
+      "name": "JUP / SOL",
+      "reserveUsd": 400762.0839,
+      "priceUsd": 0.1905777612,
+      "volume24hUsd": 1256778.4529598,
+      "txns24h": 11664,
+      "createdAt": "2026-05-01T00:00:03Z"
+    },
+    {
+      "address": "HfgjZDmexhFVD28Vkb1NbQwWeXP3uDcVTLPjSGHmRHhL",
+      "dex": "meteora",
+      "name": "JUP / USDC",
+      "reserveUsd": 171601.2402,
+      "priceUsd": 0.1910069176,
+      "volume24hUsd": 100874.510271517,
+      "txns24h": 582,
+      "createdAt": "2024-05-27T22:12:00Z"
+    },
+    {
+      "address": "Et6HnPjetV8AzmxNAfzKJ6ax5VM82ZB7phY465Ns5iZW",
+      "dex": "zerofi",
+      "name": "JUP / USDC",
+      "reserveUsd": 56069.1335,
+      "priceUsd": 0.1891280427,
+      "volume24hUsd": 255950.658360612,
+      "txns24h": 2397,
+      "createdAt": "2026-06-16T00:25:35Z"
+    },
+    {
+      "address": "2QrWsSWrGvoAqkDC5XSGqjS752RWLaopqAaGrbugSxBL",
+      "dex": "meteora",
+      "name": "JUP / JitoSOL",
+      "reserveUsd": 285381.6775,
+      "priceUsd": 0.1908776439,
+      "volume24hUsd": 37119.4374882742,
+      "txns24h": 426,
+      "createdAt": "2024-03-19T03:11:43Z"
+    },
+    {
+      "address": "HdsFGjjY46twFKjqHqUyT2bnRS4XCo1HaExts5CSNprU",
+      "dex": "meteora",
+      "name": "JUP / SOL",
+      "reserveUsd": 155905.5246,
+      "priceUsd": 0.190723444,
+      "volume24hUsd": 50565.3137313957,
+      "txns24h": 480,
+      "createdAt": "2024-04-24T11:12:00Z"
+    },
+    {
+      "address": "6cDtJkcJKFEsGDhptmgvy3XtbwyRqnW3GoGcmnwVzJ7U",
+      "dex": "meteora",
+      "name": "JUP / bSOL",
+      "reserveUsd": 150272.8268,
+      "priceUsd": 0.190249285,
+      "volume24hUsd": 22675.3968807433,
+      "txns24h": 257,
+      "createdAt": "2024-03-19T03:11:43Z"
+    },
+    {
+      "address": "EZVkeboWeXygtq8LMyENHyXdF5wpYrtExRNH9UwB1qYw",
+      "dex": "raydium-clmm",
+      "name": "JUP / SOL 0.05%",
+      "reserveUsd": 37345.1562,
+      "priceUsd": 0.1907698436,
+      "volume24hUsd": 70526.1038412425,
+      "txns24h": 4430,
+      "createdAt": "2024-02-08T02:04:35Z"
+    },
+    {
+      "address": "3xNGdc58axYtrJ64STQz5TrdQWVtWHLR888iRBbWZnEe",
+      "dex": "meteora",
+      "name": "MET / JUP",
+      "reserveUsd": 111517.6304,
+      "priceUsd": 0.19034786501802398,
+      "volume24hUsd": 17882.5329728818,
+      "txns24h": 59,
+      "createdAt": "2025-10-25T12:43:00Z"
+    },
+    {
+      "address": "4Ui9QdDNuUaAGqCPcDSp191QrixLzQiLxJ1Gnqvz3szP",
+      "dex": "orca",
+      "name": "JUP / USDC",
+      "reserveUsd": 32405.4526,
+      "priceUsd": 0.1906704366,
+      "volume24hUsd": 55020.931532406,
+      "txns24h": 7754,
+      "createdAt": "2026-05-01T00:00:03Z"
+    },
+    {
+      "address": "Eio6hAieGTAmKgfvbEfbnXke6o5kfEd74tqHm2Z9SFjf",
+      "dex": "meteora",
+      "name": "JUP / SOL",
+      "reserveUsd": 16475.9035,
+      "priceUsd": 0.1905386871,
+      "volume24hUsd": 59153.1292811708,
+      "txns24h": 3826,
+      "createdAt": "2026-05-01T00:00:03Z"
+    },
+    {
+      "address": "EoFtFBgdBXzKeqZc5dtYGvnKicWEvfEZGTZQM9eFTJ6b",
+      "dex": "meteora",
+      "name": "MET / JUP",
+      "reserveUsd": 27938.3328,
+      "priceUsd": 0.1905958888844766,
+      "volume24hUsd": 4425.5795187528,
+      "txns24h": 270,
+      "createdAt": "2025-10-28T04:02:00Z"
+    },
+    {
+      "address": "AUgbdzNob9S8MiVHm4Qruqz3VsZGoqtMZnSzv45juDbL",
+      "dex": "meteora",
+      "name": "JUP / USDC",
+      "reserveUsd": 75139.0058,
+      "priceUsd": 0.1910088897,
+      "volume24hUsd": 887.3324132202,
+      "txns24h": 13,
+      "createdAt": "2024-03-19T03:11:43Z"
+    },
+    {
+      "address": "9ZpFyuMaHjSbM8feuarrWf4VZN2gmLxtwEc3e471n1KN",
+      "dex": "raydium-clmm",
+      "name": "JUP / RAY 0.25%",
+      "reserveUsd": 13229.9869,
+      "priceUsd": 0.1889683487,
+      "volume24hUsd": 4886.0503748165,
+      "txns24h": 751,
+      "createdAt": "2024-02-23T20:00:01Z"
+    },
+    {
+      "address": "BdFK8v9bVSe9pSXSdGZfL4pzjRpeSyfrkePGiM1cZEdt",
+      "dex": "raydium",
+      "name": "JUPCAT / JUP",
+      "reserveUsd": 23925.5343,
+      "priceUsd": 0.18962042050038952,
+      "volume24hUsd": 1831.3459195508,
+      "txns24h": 48,
+      "createdAt": "2026-09-06T10:16:53Z"
+    },
+    {
+      "address": "6sT1fW2omQZxvUVnfrqSULdrauZ7tGDgdBcZcZF3Fu73",
+      "dex": "meteora",
+      "name": "USDC / JUP",
+      "reserveUsd": 7562.6329,
+      "priceUsd": 0.19071415663085184,
+      "volume24hUsd": 4949.2037544239,
+      "txns24h": 92,
+      "createdAt": "2024-07-06T18:03:51Z"
+    },
+    {
+      "address": "BhQEFZCRnWKQ21LEt4DUby7fKynfmLVJcNjfHNqjEF61",
+      "dex": "meteora",
+      "name": "JUP / USDC",
+      "reserveUsd": 11838.1296,
+      "priceUsd": 0.1901970293,
+      "volume24hUsd": 1921.9923871825,
+      "txns24h": 688,
+      "createdAt": "2024-05-21T15:22:00Z"
+    },
+    {
+      "address": "3v2am7LrJD3Vc3XN6b6gH8whQqXbR3u2La3N4BdCzxu3",
+      "dex": "raydium-clmm",
+      "name": "JUP / PYTH 1%",
+      "reserveUsd": 29584.209,
+      "priceUsd": 0.1901178863,
+      "volume24hUsd": 624.5314061878,
+      "txns24h": 148,
+      "createdAt": "2024-02-08T02:04:35Z"
+    },
+    {
+      "address": "Hk25q7zys179Awoyaa15DVT8DmLECwyha1F8Drp3r9Bj",
+      "dex": "meteora",
+      "name": "MET / JUP",
+      "reserveUsd": 15803.3769,
+      "priceUsd": 0.19311705277767022,
+      "volume24hUsd": 969.6059657186,
+      "txns24h": 40,
+      "createdAt": "2025-10-22T20:18:34Z"
+    },
+    {
+      "address": "HHMcXebyUakhxnZavV9LBspv8SgsphoEbfhCjz8xPGe1",
+      "dex": "meteora",
+      "name": "JUP / USDC",
+      "reserveUsd": 19742.8165,
+      "priceUsd": 0.1898839398,
+      "volume24hUsd": 750.4592745105,
+      "txns24h": 32,
+      "createdAt": "2024-03-19T03:11:43Z"
+    }
+  ],
+  "attribution": "Data provided by CoinGecko",
+  "cached": false,
+  "simulated": null
+}

@@ -20,7 +20,7 @@ Built for **Long Tail** (CoinGecko API x Superteam, Analytics track), from scrat
 | Solana wallets (mainnet RPC) | read any wallet's tokens, score each position | [sample wallet](https://tline-nine.vercel.app/?wallet=5dSArCafNYy3AhWYMAY7VT7greBYzsJ4TDfU7jyESBB8) |
 | Jupiter | live exit quote, the worse of model and quote wins | quote impact in each [evidence file](docs/evidence/) |
 
-Live example (Dec 10, 2026): **JUP** had a $661.7M market cap but only **$171,502** sellable at 10% slippage. A $100k position got a 28.7% haircut (max LTV 71%).
+Live example (Dec 11, 2026): **JUP** has a market cap of over $600M but only **about $165k** sellable at 10% slippage. A $100k position gets about a 29% haircut (max LTV 71%). At $1M the position is bigger than the exit that exists: when Jupiter can't route the full sale, TLine returns **UNPRICEABLE** instead of a guess, and when it can, the haircut is over 60%.
 
 ## The problem
 Lenders value collateral at market cap or spot price. For long-tail tokens that number is fiction: a $600M token can sit on $3M of pool liquidity (JUP, Dec 10). In a liquidation the lender sells into thin pools and eats the gap as bad debt.
@@ -62,7 +62,7 @@ https://tline-nine.vercel.app (Vercel, CoinGecko Pro key, devnet receipts). Back
 
 ## Verify in 2 minutes
 1. Open https://tline-nine.vercel.app and tap **JUP**: market cap vs sellable at 10%, max LTV, haircut.
-2. Switch to **$1M**. The haircut rises: TLine sizes the exit, not the token.
+2. Switch to **$1M**. TLine sizes the exit, not the token: the haircut jumps past 60%, or the verdict goes UNPRICEABLE when Jupiter can't route a sale that big.
 3. Tap **CoinGecko outage** or **Jupiter down** (labelled drills). The verdict flips to UNPRICEABLE, 100%.
 4. Tap **Solana receipt** and match the verdict sha256 to the memo on Solana Explorer.
 5. Tap **Try a sample whale wallet**: paper value vs worth as collateral.

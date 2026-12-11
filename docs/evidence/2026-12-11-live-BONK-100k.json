@@ -1,0 +1,336 @@
+{
+  "verdict": {
+    "version": 1,
+    "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    "symbol": "Bonk",
+    "positionUsd": 100000,
+    "status": "PRICED",
+    "haircut": 0.341,
+    "maxLtv": 0.65,
+    "realizableUsd": 65900,
+    "marketCapUsd": 162334229.635116,
+    "sellableUsd": {
+      "at2pct": 7000.57,
+      "at5pct": 18054.11,
+      "at10pct": 38114.23
+    },
+    "paperToReal": 0.00023479,
+    "components": {
+      "slippage": 0.2257,
+      "volatilityBuffer": 0.1153,
+      "concentration": 0
+    },
+    "modelImpact": 0.2257,
+    "jupiterImpact": 0.048,
+    "rules": [
+      {
+        "id": "source_ok",
+        "label": "Market data loaded",
+        "value": "ok",
+        "threshold": "no errors",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "fresh",
+        "label": "Data freshness",
+        "value": "0s old",
+        "threshold": "<= 300s",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "min_liquidity",
+        "label": "Total pool liquidity",
+        "value": "$686,056",
+        "threshold": ">= $25,000",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "pool_age",
+        "label": "Deepest pool age",
+        "value": "5382h",
+        "threshold": ">= 72h",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "price_agreement",
+        "label": "Price spread across pools",
+        "value": "1.0%",
+        "threshold": "<= 5.0%",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "activity",
+        "label": "Trades in last 24h",
+        "value": "16652",
+        "threshold": ">= 10",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "history",
+        "label": "Daily price history",
+        "value": "30 days",
+        "threshold": ">= 7 days",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "exit_quote",
+        "label": "Independent exit quote (Jupiter)",
+        "value": "4.8% impact",
+        "threshold": "route found",
+        "pass": true,
+        "blocking": true
+      },
+      {
+        "id": "model_agreement",
+        "label": "Model vs live quote",
+        "value": "model 22.6% vs live 4.8%",
+        "threshold": "live <= 2x model",
+        "pass": true,
+        "blocking": false
+      },
+      {
+        "id": "concentration",
+        "label": "Top-10 holder share",
+        "value": "40.4%",
+        "threshold": "<= 50.0% for no penalty",
+        "pass": true,
+        "blocking": false
+      }
+    ],
+    "reasons": [],
+    "inputs": {
+      "fetchedAt": "2026-12-11T07:45:11.224Z",
+      "source": "coingecko-pro",
+      "poolCount": 20,
+      "totalReserveUsd": 686056.09
+    },
+    "hash": "72c4a92bb81fae5ca34f63de51ed12054a87bce2b219cd7450ba99ca4dda8899"
+  },
+  "quote": {
+    "ok": true,
+    "requestedUsd": 100000,
+    "outUsd": 95198.163632,
+    "impact": 0.04801836368000001,
+    "route": "Scorch > Meteora DLMM > Whirlpool > BisonFi"
+  },
+  "receipt": null,
+  "token": {
+    "name": "Bonk",
+    "symbol": "Bonk",
+    "imageUrl": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+    "priceUsd": 0.000001844827616,
+    "fdvUsd": 162334229.635116
+  },
+  "pools": [
+    {
+      "address": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+      "dex": "orca",
+      "name": "Bonk / SOL",
+      "reserveUsd": 178768.3595,
+      "priceUsd": 0.000001845263324,
+      "volume24hUsd": 168043.955336108,
+      "txns24h": 7940,
+      "createdAt": "2026-05-01T00:00:04Z"
+    },
+    {
+      "address": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+      "dex": "meteora",
+      "name": "Bonk / USDC",
+      "reserveUsd": 186447.1184,
+      "priceUsd": 0.000001845278534,
+      "volume24hUsd": 142938.831330725,
+      "txns24h": 2210,
+      "createdAt": "2026-05-01T01:08:20Z"
+    },
+    {
+      "address": "5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
+      "dex": "zerofi",
+      "name": "Bonk / USDC",
+      "reserveUsd": 56641.4363,
+      "priceUsd": 0.000001851256884,
+      "volume24hUsd": 22150.975634208,
+      "txns24h": 1193,
+      "createdAt": "2026-06-16T19:28:58Z"
+    },
+    {
+      "address": "AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+      "dex": "meteora",
+      "name": "Bonk / SOL",
+      "reserveUsd": 29501.3023,
+      "priceUsd": 0.000001846366371,
+      "volume24hUsd": 6169.9567691432,
+      "txns24h": 89,
+      "createdAt": "2024-03-19T03:11:43Z"
+    },
+    {
+      "address": "GtKKKs3yaPdHbQd2aZS4SfWhy8zQ988BJGnKNndLxYsN",
+      "dex": "raydium-clmm",
+      "name": "Bonk / SOL 0.25%",
+      "reserveUsd": 18578.6783,
+      "priceUsd": 0.000001847817771,
+      "volume24hUsd": 7803.6472840299,
+      "txns24h": 532,
+      "createdAt": "2024-02-08T02:04:35Z"
+    },
+    {
+      "address": "3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
+      "dex": "orca",
+      "name": "Bonk / SOL",
+      "reserveUsd": 44355.9898,
+      "priceUsd": 0.00000184259169,
+      "volume24hUsd": 3032.1962746398,
+      "txns24h": 427,
+      "createdAt": "2023-07-05T14:33:04Z"
+    },
+    {
+      "address": "FEg7kjRXRF8qRQ1Dt2v5PCSqDLW54vufkL46KwffaPsx",
+      "dex": "letsbonk-fun",
+      "name": "BONK / Bonk",
+      "reserveUsd": 2017.737,
+      "priceUsd": 0.0000018676546253384074,
+      "volume24hUsd": 15280.0489433754,
+      "txns24h": 470,
+      "createdAt": "2026-12-10T18:33:10Z"
+    },
+    {
+      "address": "BqnpCdDLPV2pFdAaLnVidmn3G93RP2p5oRdGEY2sJGez",
+      "dex": "orca",
+      "name": "Bonk / SOL",
+      "reserveUsd": 77928.9801,
+      "priceUsd": 0.000001860623798,
+      "volume24hUsd": 314.2405967208,
+      "txns24h": 118,
+      "createdAt": "2023-07-05T14:39:01Z"
+    },
+    {
+      "address": "8QaXeHBrShJTdtN1rWCccBxpSVvKksQ2PCu5nufb2zbk",
+      "dex": "orca",
+      "name": "Bonk / USDC",
+      "reserveUsd": 29519.6366,
+      "priceUsd": 0.000001846928799,
+      "volume24hUsd": 810.2087909395,
+      "txns24h": 382,
+      "createdAt": "2023-07-05T14:33:05Z"
+    },
+    {
+      "address": "G7mw1d83ismcQJKkzt62Ug4noXCjVhu3eV7U5EMgge6Z",
+      "dex": "raydium",
+      "name": "Bonk / USDC",
+      "reserveUsd": 18786.4942,
+      "priceUsd": 0.000001846756205,
+      "volume24hUsd": 1070.9529574634,
+      "txns24h": 522,
+      "createdAt": "2023-01-05T08:16:55Z"
+    },
+    {
+      "address": "3qvTewqL3uEmXiMFAa8PxPbXCDt2MUS3BQfsnoDW6fyr",
+      "dex": "letsbonk-fun",
+      "name": "DOG / Bonk",
+      "reserveUsd": 2018.9127,
+      "priceUsd": 0.0000018593707564693394,
+      "volume24hUsd": 8481.6511839092,
+      "txns24h": 254,
+      "createdAt": "2026-12-10T21:17:07Z"
+    },
+    {
+      "address": "6oFWm7KPLfxnwMb3z5xwBoXNSPP3JJyirAPqPSiVcnsp",
+      "dex": "meteora",
+      "name": "Bonk / SOL",
+      "reserveUsd": 3819.6111,
+      "priceUsd": 0.000001847664702,
+      "volume24hUsd": 4220.3803514847,
+      "txns24h": 1488,
+      "createdAt": "2024-05-10T09:34:00Z"
+    },
+    {
+      "address": "7eexH14UjhNxJe6zTT3f1Vb1E8iACsBMVaWheDEmxdT2",
+      "dex": "meteora",
+      "name": "Bonk / SOL",
+      "reserveUsd": 5315.8576,
+      "priceUsd": 0.000001846233026,
+      "volume24hUsd": 3012.3095591907,
+      "txns24h": 176,
+      "createdAt": "2024-03-19T03:11:43Z"
+    },
+    {
+      "address": "AmmNZevWA78jUrmrVQ1EM7u5in6uGKH2R84WUwzyfpU9",
+      "dex": "letsbonk-fun",
+      "name": "MOONCAT / Bonk",
+      "reserveUsd": 2202.5251,
+      "priceUsd": 0.0000018795723758359572,
+      "volume24hUsd": 3315.4018215754,
+      "txns24h": 20,
+      "createdAt": "2026-12-11T01:03:16Z"
+    },
+    {
+      "address": "4yq3CxytgUzWZogsZ3oTZRE3oFZU28RrshpMFatRCc96",
+      "dex": "letsbonk-fun",
+      "name": "BONK / Bonk",
+      "reserveUsd": 1073.6025,
+      "priceUsd": 0.0000018755642778365236,
+      "volume24hUsd": 5442.9732173588,
+      "txns24h": 140,
+      "createdAt": "2026-12-10T21:55:32Z"
+    },
+    {
+      "address": "HFMZC7uNRTAZg32QcjP32MNYyWWvATe3kXdosKhRjP6i",
+      "dex": "letsbonk-fun",
+      "name": "Conk / Bonk",
+      "reserveUsd": 2426.8284,
+      "priceUsd": 0.000001872648053848535,
+      "volume24hUsd": 2028.2776827871,
+      "txns24h": 31,
+      "createdAt": "2026-12-10T21:56:04Z"
+    },
+    {
+      "address": "278P6iwdEeX5tUFMGxmi2tii3EAho4iHzfiroKLKCQKj",
+      "dex": "meteora",
+      "name": "Bonk / SOL",
+      "reserveUsd": 12028.6019,
+      "priceUsd": 0.000001844903271,
+      "volume24hUsd": 376.7772446886,
+      "txns24h": 265,
+      "createdAt": "2024-03-20T03:23:17Z"
+    },
+    {
+      "address": "74K1Vz4aQcnwSQG2HrM8imBQm5f2Mx6v8a3HnqGPBFjd",
+      "dex": "letsbonk-fun",
+      "name": "Bonk / Bonk",
+      "reserveUsd": 1989.1486,
+      "priceUsd": 0.0000018772360412611758,
+      "volume24hUsd": 2101.4176949104,
+      "txns24h": 57,
+      "createdAt": "2026-12-10T21:56:37Z"
+    },
+    {
+      "address": "JDVgo6KBPWrHBYVLa4jz7zYuee1wDoiSQfy8amu4cRfA",
+      "dex": "letsbonk-fun",
+      "name": "BONKUJI / Bonk",
+      "reserveUsd": 2212.888,
+      "priceUsd": 0.0000018811553641379905,
+      "volume24hUsd": 1658.0060603557,
+      "txns24h": 20,
+      "createdAt": "2026-12-10T11:08:05Z"
+    },
+    {
+      "address": "HVNwzt7Pxfu76KHCMQPTLuTCLTm6WnQ1esLv4eizseSv",
+      "dex": "raydium",
+      "name": "Bonk / SOL",
+      "reserveUsd": 10422.3864,
+      "priceUsd": 0.000001842008385,
+      "volume24hUsd": 302.8995050444,
+      "txns24h": 318,
+      "createdAt": "2023-01-05T08:27:43Z"
+    }
+  ],
+  "attribution": "Data provided by CoinGecko",
+  "cached": false,
+  "simulated": null
+}
