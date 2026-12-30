@@ -97,6 +97,23 @@ describe("CoinGecko adapter", () => {
     expect(s.source).toBe("geckoterminal-public");
     expect(s.top10HolderPct).toBeNull();
   });
+
+  it("falls back to the public API when the Pro key is rejected (expired key)", async () => {
+    const ok = router();
+    const seen: string[] = [];
+    const f = (async (url: string, init?: any) => {
+      seen.push(url);
+      if (url.startsWith("https://pro-api.coingecko.com")) return new Response("{}", { status: 401 });
+      return ok(url, init);
+    }) as unknown as typeof fetch;
+    const cg = new CoinGecko({ apiKey: "expired", fetchImpl: f, now: () => NOW });
+    const s = await cg.snapshot(MINT);
+    expect(s.source).toBe("geckoterminal-public");
+    expect(s.pools).toHaveLength(2);
+    expect(s.top10HolderPct).toBeNull();
+    expect(s.sourceErrors).toEqual([]);
+    expect(seen.some((u) => u.startsWith("https://api.geckoterminal.com"))).toBe(true);
+  });
 });
 
 describe("Jupiter adapter", () => {

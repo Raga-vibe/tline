@@ -3,7 +3,9 @@ import type { PoolSnapshot, TokenSnapshot } from "../core/types.js";
 /**
  * CoinGecko onchain data for one Solana token.
  * With COINGECKO_API_KEY: Pro API (Analyst plan) incl. top holders.
- * Without: GeckoTerminal public API (same payload shape, no holders, low rate limit). Dev only.
+ * Without: GeckoTerminal public API (same payload shape, no holders, low rate limit).
+ * If the Pro key is rejected (expired or revoked: 401/403), the client switches to the
+ * public API for the rest of the process instead of failing, and reports source accordingly.
  */
 const PRO = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana";
 const PUBLIC = "https://api.geckoterminal.com/api/v2/networks/solana";
@@ -22,9 +24,11 @@ const num = (x: unknown) => {
   return Number.isFinite(n) ? n : NaN;
 };
 
+const PUBLIC_HEADERS = { accept: "application/json" };
+
 export class CoinGecko {
-  readonly base: string;
-  readonly source: TokenSnapshot["source"];
+  base: string;
+  source: TokenSnapshot["source"];
   private headers: Record<string, string>;
   private f: Fetch;
   private now: () => Date;
@@ -38,13 +42,29 @@ export class CoinGecko {
     this.now = opts.now ?? (() => new Date());
   }
 
-  private async get(path: string): Promise<any> {
-    const res = await this.f(`${this.base}${path}`, {
-      headers: this.headers,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!res.ok) throw new Error(`CoinGecko ${res.status} on ${path.split("?")[0]}`);
+  /** Pro key rejected (expired/revoked): use the public API from now on. */
+  private dropToPublic() {
+    this.base = PUBLIC;
+    this.source = "geckoterminal-public";
+    this.headers = { ...PUBLIC_HEADERS };
+  }
+
+  /** GET a path relative to the onchain root (no /networks/solana). Falls back to public on 401/403. */
+  private async raw(rootPath: string, label: string): Promise<any> {
+    const root = () => this.base.replace(/\/networks\/solana$/, "");
+    const viaPro = this.source === "coingecko-pro";
+    let res = await this.f(`${root()}${rootPath}`, { headers: this.headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    // viaPro is captured per request: parallel calls that all hit the dead key each retry on public.
+    if ((res.status === 401 || res.status === 403) && viaPro) {
+      if (this.source === "coingecko-pro") this.dropToPublic();
+      res = await this.f(`${root()}${rootPath}`, { headers: this.headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    }
+    if (!res.ok) throw new Error(`CoinGecko ${res.status} on ${label}`);
     return res.json();
+  }
+
+  private async get(path: string): Promise<any> {
+    return this.raw(`/networks/solana${path}`, path.split("?")[0]);
   }
 
   async snapshot(mint: string): Promise<TokenSnapshot> {
@@ -125,34 +145,23 @@ export class CoinGecko {
       dailyCloses,
       top10HolderPct: top10,
       fetchedAt,
-      source: this.source,
+      source: this.source, // read after the fetches: reflects a mid-request fallback
       sourceErrors: errors,
     };
   }
 
   /** Find Solana tokens by name or symbol: pools search, grouped by base token, deepest first. */
   async search(query: string): Promise<SearchHit[]> {
-    const root = this.base.replace(/\/networks\/solana$/, "");
-    const res = await this.f(`${root}/search/pools?query=${encodeURIComponent(query)}&network=solana&include=base_token`, {
-      headers: this.headers,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!res.ok) throw new Error(`CoinGecko ${res.status} on /search/pools`);
-    return parseSearch(await res.json());
+    const body = await this.raw(`/search/pools?query=${encodeURIComponent(query)}&network=solana&include=base_token`, "/search/pools");
+    return parseSearch(body);
   }
 
   /** USD prices for up to 30 Solana mints per call (CoinGecko onchain simple token price). */
   async prices(mints: string[]): Promise<Record<string, number>> {
     const out: Record<string, number> = {};
-    const root = this.base.replace(/\/networks\/solana$/, "");
     for (let i = 0; i < mints.length; i += 30) {
       const chunk = mints.slice(i, i + 30);
-      const res = await this.f(`${root}/simple/networks/solana/token_price/${chunk.join(",")}`, {
-        headers: this.headers,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!res.ok) throw new Error(`CoinGecko ${res.status} on /simple/token_price`);
-      const j: any = await res.json();
+      const j: any = await this.raw(`/simple/networks/solana/token_price/${chunk.join(",")}`, "/simple/token_price");
       for (const [m, v] of Object.entries(j?.data?.attributes?.token_prices ?? {})) {
         const n = num(v);
         if (n > 0) out[m] = n;
